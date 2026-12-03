@@ -793,7 +793,7 @@ test("NFR-PLAT-01: 一度開いたあとはオフラインでも起動し、画�
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole("button", { name: "画像を開く" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "画像を開く", exact: true })).toBeVisible();
 
   await page.getByLabel("画像ファイル").setInputFiles({
     name: "large-base.jpg",
