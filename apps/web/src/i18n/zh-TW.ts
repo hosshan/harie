@@ -23,6 +23,10 @@ export const zhTW: WebMessages = {
     cancel: "取消",
     choose: "選擇圖片",
     loading: "正在載入…",
+    clipboardButton: "開啟剪貼簿中的圖片",
+    clipboardPreview: "剪貼簿中的圖片",
+    clipboardEmpty: "剪貼簿中沒有圖片。",
+    clipboardMacTip: "在 Mac 上用 ⌃⌘⇧4 截圖，就能直接在這裡開啟。",
   },
   load: {
     unsupported: "無法將此檔案讀取為圖片。請開啟 JPEG、PNG、SVG、WebP、GIF、HEIC 等圖片。",

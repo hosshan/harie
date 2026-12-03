@@ -6,7 +6,9 @@ import {
   isMacPlatform,
   matchesShortcut,
 } from "@harie/editor";
-import { type ReactNode, useCallback, useEffect, useRef } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { canReadClipboard, canReadClipboardSilently, readClipboardImage } from "./clipboard-image";
+import { Button } from "./components/ui/button";
 import { IMAGE_ACCEPT, IMAGE_ACCEPT_ATTR } from "./import-image";
 import { useWebMessages, webMessages } from "./messages";
 
@@ -118,12 +120,120 @@ export function openButtonTitle(label: string): string {
   return EDITOR_MESSAGES[getLocale()].withKey(label, formatShortcut("open", isMacPlatform()));
 }
 
-/** 画像を開く前の案内（ドロップ・貼り付けの説明）。`integrations` は Web だけで出す（拡張には「連携」がない） */
-export function StartHint({ integrations = true }: { integrations?: boolean }) {
+/** 画像を開く前の画面の「クリップボードの画像を開く」（FR-CAP-13）。useClipboardImage が返す */
+export type ClipboardIntake = {
+  /** 画面に戻ったときに見つけたクリップボードの画像（確認なしで読めるときだけ。なければ null） */
+  found: File | null;
+  /** 押したときに読む。画像がなければ `empty` を true にする */
+  open: () => Promise<void>;
+  empty: boolean;
+};
+
+/**
+ * クリップボードの画像を開く（FR-CAP-13）。読み取りを許可済みなら、画面を開いたときと画面に戻ったときに
+ * クリップボードを見て、画像があれば `found` に入れる（ボタンに縮小画像を添える）。許可前やほかのブラウザは、
+ * ボタンを押したときだけ読む（そこで許可を求められる）。`enabled` が false の間（画像を開いた後）は読まない。
+ * 読み取りの API がない環境では null を返し、ボタンを出さない
+ */
+export function useClipboardImage(onFile: OnImageFile, enabled = true): ClipboardIntake | null {
+  const latest = useRef(onFile);
+  latest.current = onFile;
+  const [found, setFound] = useState<File | null>(null);
+  const [empty, setEmpty] = useState(false);
+  const supported = canReadClipboard();
+
+  useEffect(() => {
+    if (!enabled || !supported) return;
+    let alive = true;
+    const look = async () => {
+      if (document.visibilityState !== "visible" || !(await canReadClipboardSilently())) return;
+      try {
+        const file = await readClipboardImage();
+        if (alive) setFound(file);
+      } catch {
+        // フォーカスが外れた・拒否された。見つからなかったことにする
+      }
+    };
+    void look();
+    window.addEventListener("focus", look);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", look);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [enabled, supported]);
+
+  const open = useCallback(async () => {
+    setEmpty(false);
+    let file: File | null = null;
+    try {
+      file = await readClipboardImage();
+    } catch {
+      // 許可しなかった。画像がないときと同じ案内を出す
+    }
+    if (file === null) {
+      setFound(null);
+      setEmpty(true);
+      return;
+    }
+    latest.current(file, null);
+  }, []);
+
+  if (!supported) return null;
+  return { found, open, empty };
+}
+
+function ClipboardButton({ clipboard }: { clipboard: ClipboardIntake }) {
+  const m = useWebMessages();
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (clipboard.found === null) {
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(clipboard.found);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [clipboard.found]);
+
+  return (
+    <div className="app-clipboard">
+      {preview !== null && (
+        <img className="app-clipboard-preview" src={preview} alt={m.open.clipboardPreview} />
+      )}
+      <Button
+        variant={preview !== null ? "default" : "outline"}
+        onClick={() => void clipboard.open()}
+      >
+        {m.open.clipboardButton}
+      </Button>
+      {clipboard.empty && (
+        <p className="harie-muted" role="status">
+          {m.open.clipboardEmpty}
+        </p>
+      )}
+      {isMacPlatform() && <p className="harie-muted">{m.open.clipboardMacTip}</p>}
+    </div>
+  );
+}
+
+/**
+ * 画像を開く前の案内（ドロップ・貼り付けの説明）。`integrations` は Web だけで出す（拡張には「連携」がない）。
+ * `clipboard` を渡すと「クリップボードの画像を開く」を出す（FR-CAP-13）
+ */
+export function StartHint({
+  integrations = true,
+  clipboard = null,
+}: {
+  integrations?: boolean;
+  clipboard?: ClipboardIntake | null;
+}) {
   const m = useWebMessages();
   return (
     <div className="app-drop">
       <p>{m.open.dropHint(formatShortcut("paste", isMacPlatform()))}</p>
+      {clipboard !== null && <ClipboardButton clipboard={clipboard} />}
       <p className="harie-muted">{m.open.formats}</p>
       {integrations && <p className="harie-muted">{m.open.integrations}</p>}
     </div>
