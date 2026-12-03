@@ -320,7 +320,7 @@ test("FR-CAP-08: ポップアップから空のエディタを開き、貼り付
   // 画像のない状態では、キャプチャが見つからない旨ではなく、貼り付けの案内を出す
   await expect(editor.getByText(/貼り付け/)).toBeVisible();
   await expect(editor.getByRole("alert")).toHaveCount(0);
-  await expect(editor.getByRole("button", { name: "画像を開く" })).toBeVisible();
+  await expect(editor.getByRole("button", { name: "画像を開く", exact: true })).toBeVisible();
 
   // 撮った画像をクリップボードから貼り付けたときと同じイベントを送る
   await editor.evaluate(async () => {

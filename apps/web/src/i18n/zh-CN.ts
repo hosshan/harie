@@ -23,6 +23,10 @@ export const zhCN: WebMessages = {
     cancel: "取消",
     choose: "选择图片",
     loading: "正在加载…",
+    clipboardButton: "打开剪贴板中的图片",
+    clipboardPreview: "剪贴板中的图片",
+    clipboardEmpty: "剪贴板中没有图片。",
+    clipboardMacTip: "在 Mac 上用 ⌃⌘⇧4 截图，就能直接在这里打开。",
   },
   load: {
     unsupported: "无法作为图片读取此文件。请打开 JPEG、PNG、SVG、WebP、GIF、HEIC 等图片。",

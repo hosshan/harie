@@ -25,6 +25,10 @@ export const es: WebMessages = {
     cancel: "Cancelar",
     choose: "Elegir imagen",
     loading: "Cargando…",
+    clipboardButton: "Abrir imagen del portapapeles",
+    clipboardPreview: "Imagen del portapapeles",
+    clipboardEmpty: "No hay ninguna imagen en el portapapeles.",
+    clipboardMacTip: "En Mac, haz la captura con ⌃⌘⇧4 y ábrela aquí directamente.",
   },
   load: {
     unsupported:

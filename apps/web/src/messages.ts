@@ -32,6 +32,10 @@ const ja = {
     cancel: "キャンセル",
     choose: "画像を選ぶ",
     loading: "読み込んでいます…",
+    clipboardButton: "クリップボードの画像を開く",
+    clipboardPreview: "クリップボードの画像",
+    clipboardEmpty: "クリップボードに画像がありません。",
+    clipboardMacTip: "Mac では ⌃⌘⇧4 で撮ると、そのままここから開けます。",
   },
   load: {
     unsupported:
@@ -252,6 +256,10 @@ const en: WebMessages = {
     cancel: "Cancel",
     choose: "Choose image",
     loading: "Loading…",
+    clipboardButton: "Open image from clipboard",
+    clipboardPreview: "Image in the clipboard",
+    clipboardEmpty: "There is no image in the clipboard.",
+    clipboardMacTip: "On a Mac, take a screenshot with ⌃⌘⇧4 and open it right here.",
   },
   load: {
     unsupported:

@@ -23,6 +23,10 @@ export const ko: WebMessages = {
     cancel: "취소",
     choose: "이미지 선택",
     loading: "불러오는 중…",
+    clipboardButton: "클립보드의 이미지 열기",
+    clipboardPreview: "클립보드의 이미지",
+    clipboardEmpty: "클립보드에 이미지가 없습니다.",
+    clipboardMacTip: "Mac에서는 ⌃⌘⇧4로 찍으면 여기에서 바로 열 수 있습니다.",
   },
   load: {
     unsupported:

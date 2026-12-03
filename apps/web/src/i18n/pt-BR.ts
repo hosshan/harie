@@ -25,6 +25,10 @@ export const ptBR: WebMessages = {
     cancel: "Cancelar",
     choose: "Escolher imagem",
     loading: "Carregando…",
+    clipboardButton: "Abrir imagem da área de transferência",
+    clipboardPreview: "Imagem da área de transferência",
+    clipboardEmpty: "Não há imagem na área de transferência.",
+    clipboardMacTip: "No Mac, capture com ⌃⌘⇧4 e abra aqui diretamente.",
   },
   load: {
     unsupported:

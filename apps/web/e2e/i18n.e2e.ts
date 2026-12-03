@@ -7,7 +7,7 @@ test.describe("NFR-I18N-01: 英語のブラウザ", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Open image" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open image", exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     await page.getByRole("button", { name: "Settings" }).click();
@@ -15,10 +15,10 @@ test.describe("NFR-I18N-01: 英語のブラウザ", () => {
     await dialog.getByRole("button", { name: "English" }).click();
     await page.getByRole("menuitemradio", { name: "日本語" }).click();
     await expect(page.getByRole("dialog", { name: "設定" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "画像を開く" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "画像を開く", exact: true })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "画像を開く" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "画像を開く", exact: true })).toBeVisible();
   });
 });

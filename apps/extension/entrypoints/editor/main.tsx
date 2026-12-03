@@ -9,7 +9,13 @@ import { loadImageFile } from "@harie/web/import-image";
 import type { Opened } from "@harie/web/load";
 import { useWebMessages, webMessages } from "@harie/web/messages";
 import type { Saved } from "@harie/web/save";
-import { openButtonTitle, StartHint, useImageIntake, useOpenShortcut } from "@harie/web/start";
+import {
+  openButtonTitle,
+  StartHint,
+  useClipboardImage,
+  useImageIntake,
+  useOpenShortcut,
+} from "@harie/web/start";
 import { Workspace } from "@harie/web/workspace";
 import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -72,6 +78,11 @@ function App() {
   );
   // 画像を開く前も Ctrl / ⌘ + O で開ける。開いた後は Workspace が受け持つ
   useOpenShortcut(pick, loaded === null && !loading);
+  // クリップボードに撮った画像を開く（FR-CAP-13）
+  const clipboard = useClipboardImage(
+    (file) => void file.arrayBuffer().then((b) => show(file.name, new Uint8Array(b), null)),
+    loaded === null && !loading,
+  );
 
   return (
     <div className="app">
@@ -99,7 +110,7 @@ function App() {
           {loading ? (
             <p className="harie-muted">{m.open.loading}</p>
           ) : (
-            <StartHint integrations={false} />
+            <StartHint integrations={false} clipboard={clipboard} />
           )}
         </>
       ) : (
