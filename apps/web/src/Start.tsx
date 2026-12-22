@@ -66,7 +66,8 @@ export function useImageIntake(onFile: OnImageFile): {
 
   const pick = useCallback(async () => {
     const w = window as PickerWindow;
-    if (w.showOpenFilePicker === undefined) {
+    // 別オリジンの iframe（Claude のアーティファクトなど）ではファイル選択画面を出せないので、<input type="file"> を使う
+    if (w.showOpenFilePicker === undefined || inCrossOriginFrame()) {
       ref.current?.click();
       return;
     }
@@ -238,4 +239,13 @@ export function StartHint({
       {integrations && <p className="harie-muted">{m.open.integrations}</p>}
     </div>
   );
+}
+
+/** 別オリジンの iframe の中か（File System Access API の選択画面が使えない） */
+function inCrossOriginFrame(): boolean {
+  try {
+    return window.top !== window.self && window.top?.location.href === undefined;
+  } catch {
+    return true;
+  }
 }

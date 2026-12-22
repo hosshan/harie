@@ -31,6 +31,21 @@ export async function buildSaveFile(
   return { fileName, bytes, doc: saved, format: output };
 }
 
+/** Claude のアーティファクトとして動いているときのホスト（`claude.use("downloads")`） */
+type ArtifactDownloads = { save: (req: { filename: string; data: Blob }) => Promise<unknown> };
+type ArtifactHost = { use?: (name: string) => Promise<unknown> };
+
+/**
+ * Claude のアーティファクトの中ではページからのダウンロードが禁止されているため、
+ * ホストの downloads 機能に渡す（NFR-PLAT-07）。アーティファクトの外では null
+ */
+async function artifactDownloads(): Promise<ArtifactDownloads | null> {
+  const host = (globalThis as { claude?: ArtifactHost }).claude;
+  if (typeof host?.use !== "function") return null;
+  const downloads = (await host.use("downloads")) as ArtifactDownloads | null;
+  return downloads !== null && typeof downloads?.save === "function" ? downloads : null;
+}
+
 /** File System Access API のハンドルがあれば上書き、なければダウンロードする */
 export async function deliver(saved: Saved, handle: FileSystemFileHandle | null): Promise<void> {
   const blob = new Blob([saved.bytes as Uint8Array<ArrayBuffer>], {
@@ -40,6 +55,11 @@ export async function deliver(saved: Saved, handle: FileSystemFileHandle | null)
     const writable = await handle.createWritable();
     await writable.write(blob);
     await writable.close();
+    return;
+  }
+  const downloads = await artifactDownloads();
+  if (downloads !== null) {
+    await downloads.save({ filename: saved.fileName, data: blob });
     return;
   }
   const url = URL.createObjectURL(blob);
