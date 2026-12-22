@@ -143,7 +143,7 @@ async function drawRect(page: Page) {
 
 test("NFR-PLAT-07: アーティファクトの中では、連携やキーの案内を出さない", async ({ page }) => {
   await openArtifact(page);
-  await expect(page.getByRole("button", { name: "みんなの画像" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "このページで共有" })).toBeVisible();
   await expect(page.getByRole("button", { name: "連携" })).toHaveCount(0);
   await expect(page.getByText("クリップボード")).toHaveCount(0);
   await page.getByRole("button", { name: "設定" }).click();
@@ -204,13 +204,15 @@ test("FR-TEAM-01, FR-TEAM-02: 画像を置いて開き直し、注釈にコメ�
   await openArtifact(page);
   await openImage(page);
   await drawRect(page);
-  const shared = page.getByRole("button", { name: "みんなの画像" });
+  const shared = page.getByRole("button", { name: "このページで共有" });
   await shared.click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "ここに置く" }).click();
-  await expect(dialog.getByRole("status")).toContainText("置きました");
+  await expect(dialog.getByText(/このアーティファクトを開ける人です/)).toBeVisible();
+  await expect(dialog.getByText(/元の画像が残り/)).toBeVisible();
+  await dialog.getByRole("button", { name: "この画像を共有する" }).click();
+  await expect(dialog.getByRole("status")).toContainText("共有しました");
   await expect(dialog.getByText("テスト 太郎")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "ここの画像を更新" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "共有中の画像を更新" })).toBeVisible();
   await dialog.getByRole("button", { name: "閉じる" }).click();
 
   // 保存していない変更があるときは、開く前に確かめる
@@ -246,13 +248,13 @@ test("FR-TEAM-01, FR-TEAM-02: 画像を置いて開き直し、注釈にコメ�
   await shared.click();
   await dialog.getByRole("button", { name: /を削除$/ }).click();
   await dialog.getByRole("button", { name: "削除する" }).click();
-  await expect(dialog.getByText("まだ画像がありません。")).toBeVisible();
+  await expect(dialog.getByText("共有している画像はまだありません。")).toBeVisible();
 });
 
 test("FR-TEAM-03: Drive の画像を探し、編集中の画像を Drive に保存できる", async ({ page }) => {
   await openArtifact(page, ["db"]);
   await openImage(page);
-  await page.getByRole("button", { name: "みんなの画像" }).click();
+  await page.getByRole("button", { name: "Google Drive" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "探す" }).click();
   await expect(dialog.getByRole("button", { name: "drive.png" })).toBeVisible();

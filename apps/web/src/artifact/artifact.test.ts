@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Saved } from "../save";
 import { anchorName, parseAnchor, spotPoint } from "./comments";
 import { openDriveFile, saveToDrive, searchDrive } from "./drive";
-import { type GuideRef, saveGuide, watchGuides } from "./guides";
+import { deleteGuide, type GuideRef, saveGuide, watchGuides } from "./guides";
 import type { HostAssets, HostDb, HostMcp } from "./host";
 
 const doc = createDocument({
@@ -66,7 +66,7 @@ function store(serve: (bytes: Uint8Array) => Uint8Array = (b) => b) {
 }
 afterEach(() => vi.unstubAllGlobals());
 
-describe("みんなの画像（ADR-0019）", () => {
+describe("共有画像（ADR-0019）", () => {
   it("FR-TEAM-01: 置いた画像を更新すると、同じ行が新しい画像を指し、古い画像は消える", async () => {
     const s = store();
     const first = await saveGuide(s, saved(), null, "u1");
@@ -92,6 +92,17 @@ describe("みんなの画像（ADR-0019）", () => {
     await expect(saveGuide(s, saved(), null, null)).rejects.toThrow();
     expect(s.docs.size).toBe(0);
     expect(s.blobs.size).toBe(0);
+  });
+
+  it("FR-TEAM-01: 画像を消せない人が削除しても、一覧からだけ消えることはない", async () => {
+    const s = store();
+    const { ref } = await saveGuide(s, saved(), null, "u1");
+    const denied = { ...s.assets, delete: () => Promise.reject({ code: "not_uploader" }) };
+    const guide = { ...ref, name: "a", updatedAt: "2026-12-22T00:00:00.000Z", updatedBy: "u1" };
+    await expect(deleteGuide({ db: s.db, assets: denied }, guide)).rejects.toBeDefined();
+    expect(s.docs.size).toBe(1);
+    await deleteGuide(s, guide);
+    expect(s.docs.size + s.blobs.size).toBe(0);
   });
 
   it("FR-TEAM-01: 形の違う行は一覧に出さず、新しい順に並べる", () => {

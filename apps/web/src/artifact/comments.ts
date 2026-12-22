@@ -40,7 +40,7 @@ export function spotPoint(doc: HarieDocument, spot: Spot): HostPoint | null {
 const overlay = () => document.querySelector<SVGSVGElement>(".harie-canvas-overlay");
 
 /**
- * 開いている画像（みんなの画像に置いたもの）の注釈にコメントを付けられるようにする。
+ * 開いている画像（共有画像に置いたもの）の注釈にコメントを付けられるようにする。
  * 置いていない画像はほかの人から見えないので、ホストの既定のコメントのままにする
  */
 export function useGuideComments(

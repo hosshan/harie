@@ -44,7 +44,7 @@ export function App() {
   const [loadId, setLoadId] = useState(0);
   const guide = useGuide();
   const workspace = useRef<WorkspaceHandle>(null);
-  // 開いている画像が「みんなの画像」のどれか（アーティファクトだけ、FR-TEAM-01）
+  // 開いている画像が共有画像のどれか（アーティファクトだけ、FR-TEAM-01）
   const [shared, setShared] = useState<GuideRef | null>(null);
 
   const show = useCallback(

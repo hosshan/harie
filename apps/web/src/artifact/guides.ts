@@ -1,4 +1,4 @@
-// みんなの画像（FR-TEAM-01, ADR-0019）。Harie の画像ファイルそのものをアーティファクトの assets に置き、
+// 共有画像（FR-TEAM-01, ADR-0019）。Harie の画像ファイルそのものをアーティファクトの assets に置き、
 // db には一覧に出す情報と置き場所だけを書く。注釈の正は、これまでどおり画像ファイルの中にある
 import { z } from "zod";
 import type { Saved } from "../save";
@@ -15,7 +15,7 @@ const GuideSchema = z.object({
 });
 
 export type Guide = z.infer<typeof GuideSchema> & { id: string };
-/** 開いている画像が、みんなの画像のどれか。asset は開いた（最後に保存した）時点のもの */
+/** 開いている画像が、共有画像のどれか。asset は開いた（最後に保存した）時点のもの */
 export type GuideRef = { id: string; asset: string };
 
 export const guideUrl = (asset: string) => `/_blob/${asset}`;
@@ -99,10 +99,14 @@ export async function saveGuide(
   return { ref: { id, asset }, conflicted };
 }
 
+/**
+ * 画像そのものを先に消す。共有した本人とページの編集者しか消せないので、
+ * 断られたのに一覧からだけ消えて「削除できた」と見えることがないようにする
+ */
 export async function deleteGuide(
   { db, assets }: { db: HostDb; assets: HostAssets },
   guide: Guide,
 ): Promise<void> {
+  await assets.delete(guide.asset);
   await db.doc(`${COLLECTION}/${guide.id}`).delete();
-  await assets.delete(guide.asset).catch(() => {});
 }

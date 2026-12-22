@@ -495,7 +495,7 @@ input {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-/* みんなの画像（アーティファクトだけ、FR-TEAM-01） */
+/* 共有画像（アーティファクトだけ、FR-TEAM-01） */
 .app-shared-list,
 .app-shared-files {
   list-style: none;

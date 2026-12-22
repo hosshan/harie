@@ -1,4 +1,4 @@
-// アーティファクトだけの画面「みんなの画像」（FR-TEAM-01, 03, ADR-0019）。
+// アーティファクトだけの画面共有画像（FR-TEAM-01, 03, ADR-0019）。
 // 置いた画像の一覧と、Google Drive の画像の出し入れを 1 つのダイアログにまとめる
 import { useLocale } from "@harie/editor";
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
@@ -80,8 +80,10 @@ export function useSharedImages(options: SharedImagesOptions): {
   const guides = useGuides(db);
   const [open, setOpen] = useState(false);
   if (db === null && mcp === null) return { actions: [], dialog: null, reveal: () => {} };
+  // 共有が使えず Drive だけのときは、共有できるように見せない
+  const label = db === null ? "Google Drive" : m.images;
   return {
-    actions: [{ icon: "images", label: m.images, onSelect: () => setOpen(true) }],
+    actions: [{ icon: "images", label, onSelect: () => setOpen(true) }],
     reveal: (id) => {
       const guide = guides.list?.find((g) => g.id === id);
       if (guide === undefined) return;
@@ -96,7 +98,7 @@ export function useSharedImages(options: SharedImagesOptions): {
     dialog: (
       <Modal
         open={open}
-        label={m.images}
+        label={label}
         onClose={() => setOpen(false)}
         className="app-guide app-shared"
       >
@@ -192,9 +194,10 @@ function SharedImages({
   return (
     <>
       {db !== null && (
-        <section aria-label={m.images}>
-          <h2>{m.images}</h2>
+        <section aria-label={m.imagesHeading}>
+          <h2>{m.imagesHeading}</h2>
           <p className="harie-muted">{m.imagesNote}</p>
+          {editing && canPut && <p>{m.imagesWarning}</p>}
           {editing && canPut && (
             <p>
               <button

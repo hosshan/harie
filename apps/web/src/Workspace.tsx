@@ -46,7 +46,7 @@ export function pickableElements(dom: DomSnapshot): PickableElement[] {
   });
 }
 
-/** Workspace の外の画面（アーティファクトの「みんなの画像」）から、開いている画像を扱う */
+/** Workspace の外の画面（アーティファクトの共有画像）から、開いている画像を扱う */
 export type WorkspaceHandle = {
   isDirty: () => boolean;
   /** 今の状態を保存用の画像にして渡す。渡し終えたら保存済みにする。失敗したらそのまま投げる */
@@ -74,7 +74,7 @@ export type WorkspaceProps = {
   onDirtyChange?: (dirty: boolean) => void;
   /** 外の画面から保存できるように、操作を受け取る ref */
   handle?: Ref<WorkspaceHandle>;
-  /** みんなの画像に置いた画像なら、その ID。注釈にコメントを付けられるようにする */
+  /** 共有画像に置いた画像なら、その ID。注釈にコメントを付けられるようにする */
   guide?: string | null;
   /** 別の画像に付いたコメントが選ばれた */
   onRevealGuide?: (guide: string) => void;
