@@ -172,7 +172,7 @@ export const es: WebMessages = {
     notice: (withDom, provider) =>
       `Al pulsar un botón, esta imagen${withDom ? " y el texto y la posición de los elementos de la página capturada" : ""} se enviarán a ${{ claude: "Claude, con tu propia cuenta", openrouter: "Claude de Anthropic a través de OpenRouter", anthropic: "la API de Claude de Anthropic" }[provider]}. Si se ven datos personales, ocúltalos antes.`,
     consent: "Acepto enviar esta imagen",
-    suggest: "Pedir sugerencias a la IA",
+    suggest: "Sugerir con IA",
     detectPii: "Buscar en la imagen con IA",
     piiTitle: "Buscar datos personales",
     localNote:

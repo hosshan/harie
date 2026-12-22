@@ -106,7 +106,7 @@ test("FR-AI-05, ADR-0012: OpenRouter で接続すると、キーを貼らずに 
   const dialog = page.getByRole("dialog", { name: "AIでガイドを作成" });
   await expect(dialog).toContainText("OpenRouter 経由で Anthropic の Claude に送信します");
   await dialog.getByLabel("この画像を送信してよい").check();
-  await dialog.getByRole("button", { name: "AI に提案してもらう" }).click();
+  await dialog.getByRole("button", { name: "AIで提案" }).click();
   await expect(page.getByRole("region", { name: "AI提案" }).locator("li")).toHaveCount(1);
   expect(completions).toHaveLength(1);
   expect(completions[0]?.headers.authorization).toBe("Bearer sk-or-e2e-dummy");

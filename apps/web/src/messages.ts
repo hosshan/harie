@@ -182,7 +182,7 @@ const ja = {
     notice: (withDom: boolean, provider: "anthropic" | "openrouter" | "claude") =>
       `ボタンを押すと、この画像${withDom ? "と、キャプチャしたページの文字・要素の位置" : ""}を${{ claude: " Claude（あなたのアカウント）", openrouter: " OpenRouter 経由で Anthropic の Claude", anthropic: " Anthropic の Claude API" }[provider]} に送信します。個人情報が写っている場合は、先に隠してから使ってください。`,
     consent: "この画像を送信してよい",
-    suggest: "AI に提案してもらう",
+    suggest: "AIで提案",
     detectPii: "AI で画像から探す",
     piiTitle: "個人情報を探す",
     localNote:
@@ -421,7 +421,7 @@ const en: WebMessages = {
     notice: (withDom, provider) =>
       `When you press a button, this image${withDom ? " and the text and element positions of the captured page" : ""} will be sent to ${{ claude: "Claude, using your own account", openrouter: "Anthropic's Claude through OpenRouter", anthropic: "Anthropic's Claude API" }[provider]}. If personal info is visible, hide it first.`,
     consent: "OK to send this image",
-    suggest: "Get AI suggestions",
+    suggest: "Suggest with AI",
     detectPii: "Search the image with AI",
     piiTitle: "Find personal info",
     localNote:

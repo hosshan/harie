@@ -127,7 +127,7 @@ test("FR-AI-06: キーを登録しなくても、見ている人の Claude で A
   await expect(bar.getByText(/この画像を Claude（あなたのアカウント） に送信します/)).toBeVisible();
   expect(await calls(page, "sample")).toHaveLength(0);
   await bar.getByRole("textbox", { name: "説明したいこと" }).pressSequentially("rv 設定の手順");
-  await bar.getByRole("button", { name: "AI に提案してもらう" }).click();
+  await bar.getByRole("button", { name: "AIで提案" }).click();
   await expect.poll(() => calls(page, "sample")).toHaveLength(1);
   const [sent] = (await calls(page, "sample")) as { input: string; pixels: number }[];
   expect(sent?.input).toContain("設定の手順");

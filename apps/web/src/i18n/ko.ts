@@ -167,7 +167,7 @@ export const ko: WebMessages = {
     notice: (withDom, provider) =>
       `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${{ claude: "내 계정의 Claude", openrouter: "OpenRouter를 거쳐 Anthropic의 Claude", anthropic: "Anthropic의 Claude API" }[provider]}로 보냅니다. 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.`,
     consent: "이 이미지를 보내도 됩니다",
-    suggest: "AI에게 제안받기",
+    suggest: "AI로 제안",
     detectPii: "AI로 이미지에서 찾기",
     piiTitle: "개인정보 찾기",
     localNote:

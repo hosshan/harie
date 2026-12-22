@@ -175,7 +175,7 @@ export const ptBR: WebMessages = {
     notice: (withDom, provider) =>
       `Ao clicar em um botão, esta imagem${withDom ? " e o texto e as posições dos elementos da página capturada" : ""} serão enviados para ${{ claude: "o Claude, usando a sua conta", openrouter: "o Claude da Anthropic por meio do OpenRouter", anthropic: "a API do Claude da Anthropic" }[provider]}. Se houver dados pessoais visíveis, oculte-os antes.`,
     consent: "Concordo em enviar esta imagem",
-    suggest: "Pedir sugestões à IA",
+    suggest: "Sugerir com IA",
     detectPii: "Buscar na imagem com IA",
     piiTitle: "Encontrar dados pessoais",
     localNote:

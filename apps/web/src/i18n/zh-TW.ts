@@ -164,7 +164,7 @@ export const zhTW: WebMessages = {
     notice: (withDom, provider) =>
       `按下按鈕後，會把這張圖片${withDom ? "以及擷取頁面的文字和元素位置" : ""}傳送到${{ claude: "你帳號的 Claude", openrouter: "經由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。如果圖片中有個人資料，請先隱藏再使用。`,
     consent: "同意傳送這張圖片",
-    suggest: "請 AI 提供建議",
+    suggest: "AI 建議",
     detectPii: "用 AI 從圖片中尋找",
     piiTitle: "尋找個人資料",
     localNote:

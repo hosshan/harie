@@ -164,7 +164,7 @@ export const zhCN: WebMessages = {
     notice: (withDom, provider) =>
       `点击按钮后，会把这张图片${withDom ? "以及截取页面的文字和元素位置" : ""}发送到${{ claude: "你账号的 Claude", openrouter: "经由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。如果图片中有个人信息，请先隐藏再使用。`,
     consent: "同意发送这张图片",
-    suggest: "让 AI 给出建议",
+    suggest: "AI 建议",
     detectPii: "用 AI 在图片中查找",
     piiTitle: "查找个人信息",
     localNote:
