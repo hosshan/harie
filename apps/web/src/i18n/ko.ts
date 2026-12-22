@@ -165,7 +165,7 @@ export const ko: WebMessages = {
     intent: "설명하고 싶은 내용",
     intentPlaceholder: "설명하고 싶은 내용(예: 알림 설정 방법)",
     notice: (withDom, provider) =>
-      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${provider === "openrouter" ? "OpenRouter를 거쳐 Anthropic의 Claude" : "Anthropic의 Claude API"}로 보냅니다. 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.`,
+      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${{ claude: "내 계정의 Claude", openrouter: "OpenRouter를 거쳐 Anthropic의 Claude", anthropic: "Anthropic의 Claude API" }[provider]}로 보냅니다. 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.`,
     consent: "이 이미지를 보내도 됩니다",
     suggest: "AI에게 제안받기",
     detectPii: "AI로 이미지에서 찾기",
@@ -189,6 +189,8 @@ export const ko: WebMessages = {
     adoptAll: "모두 채택",
     rejectAll: "모두 거절",
     errors: {
+      "not-allowed":
+        "Claude 사용이 허용되지 않았습니다. 페이지를 새로 고치면 다시 허용할 수 있습니다",
       auth: "API 키가 올바르지 않거나 사용할 권한이 없습니다",
       credits: "OpenRouter 크레딧이 부족합니다. OpenRouter에서 크레딧을 추가해 주세요",
       "rate-limit": "사용 한도에 도달했습니다. 잠시 후 다시 시도해 주세요",
@@ -209,6 +211,40 @@ export const ko: WebMessages = {
       "저장하지 않은 변경 사항이 있습니다. 저장하지 않고 닫으면 변경 사항이 사라집니다.",
     discardOk: (action) => (action === "open" ? "저장하지 않고 열기" : "저장하지 않고 닫기"),
     cancel: "취소",
+  },
+  artifact: {
+    hint: "저장한 이미지는 나중에 몇 번이든 고칠 수 있습니다.",
+    downloadUnavailable: "이 화면에서는 이미지를 다운로드할 수 없습니다.",
+    images: "공유 이미지",
+    imagesNote:
+      "이 페이지를 열 수 있는 사람은 여기 이미지를 볼 수 있습니다. 개인정보는 먼저 가려 주세요.",
+    put: "이 이미지 추가",
+    update: "공유 이미지 업데이트",
+    putDone: (name) => `${name}을(를) 추가했습니다.`,
+    conflicted: "다른 사람이 먼저 업데이트해서 별도 이미지로 추가했습니다.",
+    putFailed: "추가하지 못했습니다. 다시 시도해 주세요.",
+    loading: "불러오는 중…",
+    unreachable: "목록을 불러올 수 없습니다. 연결 상태를 확인해 주세요.",
+    empty: "아직 이미지가 없습니다.",
+    open: (name) => `${name} 열기`,
+    openFailed: "열지 못했습니다.",
+    unsaved: "저장하지 않은 변경 사항이 사라집니다.",
+    discard: "저장하지 않고 열기",
+    cancel: "취소",
+    remove: (name) => `${name} 삭제`,
+    removeConfirm: (name) => `${name}을(를) 모두의 목록에서 삭제합니다. 되돌릴 수 없습니다.`,
+    removeOk: "삭제",
+    removeFailed: "삭제하지 못했습니다.",
+    close: "닫기",
+    driveSearch: "이미지 이름",
+    driveFind: "찾기",
+    driveSave: "Drive에 저장",
+    driveSaved: (name) => `${name}을(를) Drive에 저장했습니다.`,
+    driveNone: "이미지를 찾지 못했습니다.",
+    driveTooLarge:
+      "이미지가 너무 커서 Drive로 보낼 수 없습니다. 크기를 줄이거나 다운로드해 주세요.",
+    driveFailed:
+      "Google Drive를 사용할 수 없습니다. Claude 설정에서 연결되어 있는지 확인해 주세요.",
   },
   extension: {
     notFound: "캡처를 찾을 수 없습니다. 다시 캡처해 주세요.",

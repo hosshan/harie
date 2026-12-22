@@ -34,3 +34,4 @@
 | [0016](./0016-import-other-image-formats.md) | JPEG / PNG 以外の画像は、取り込むときに一度だけ PNG / JPEG に変換してベース画像にする | 提案中 |
 | [0017](./0017-image-frame.md) | 保存する画像の仕上げ（余白・影・枠線）を注釈ドキュメントの `frame` に持ち、描画時に画像の外側へ描く | 承認 |
 | [0018](./0018-output-size.md) | 画像のサイズ変更は、ベース画像を残したまま保存する画像の大きさ `canvas.output` として持つ | 提案中 |
+| [0019](./0019-claude-artifact-host.md) | Claude のアーティファクトの中では、ホストの機能で AI・みんなの画像・コメント・Google Drive を使えるようにする | 提案中 |

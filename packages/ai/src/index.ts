@@ -1,4 +1,5 @@
 export * from "./anthropic";
+export * from "./claude-host";
 export * from "./dom";
 export * from "./dummy";
 export * from "./geometry";

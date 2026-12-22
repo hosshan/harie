@@ -1,8 +1,10 @@
 // 保存（FR-FILE-06）。描き直した画像に注釈データを埋め込み、ファイル名規則で書き出す
 import { type ImageFormat, writeHarie } from "@harie/format";
 import { type HarieDocument, prepareForSave, renameForSave } from "@harie/model";
+import { hostCapability, hostErrorCode, inArtifact } from "./artifact/host";
 import { browserRenderer } from "./browser-renderer";
 import type { Opened } from "./load";
+import { webMessages } from "./messages";
 
 export type Saved = {
   fileName: string;
@@ -31,19 +33,19 @@ export async function buildSaveFile(
   return { fileName, bytes, doc: saved, format: output };
 }
 
-/** Claude のアーティファクトとして動いているときのホスト（`claude.use("downloads")`） */
-type ArtifactDownloads = { save: (req: { filename: string; data: Blob }) => Promise<unknown> };
-type ArtifactHost = { use?: (name: string) => Promise<unknown> };
-
 /**
- * Claude のアーティファクトの中ではページからのダウンロードが禁止されているため、
- * ホストの downloads 機能に渡す（NFR-PLAT-07）。アーティファクトの外では null
+ * アーティファクトの中ではページからのダウンロードが黙って止められるので、ホストの downloads 機能に渡す（NFR-PLAT-07）。
+ * 使えないときに保存できたことにしないよう、必ず失敗として伝える
  */
-async function artifactDownloads(): Promise<ArtifactDownloads | null> {
-  const host = (globalThis as { claude?: ArtifactHost }).claude;
-  if (typeof host?.use !== "function") return null;
-  const downloads = (await host.use("downloads")) as ArtifactDownloads | null;
-  return downloads !== null && typeof downloads?.save === "function" ? downloads : null;
+async function deliverToHost(fileName: string, data: Blob): Promise<void> {
+  const downloads = await hostCapability("downloads");
+  if (downloads === null) throw new Error(webMessages().artifact.downloadUnavailable);
+  try {
+    await downloads.save({ filename: fileName, data });
+  } catch (e) {
+    if (hostErrorCode(e) === "declined") throw new DOMException("declined", "AbortError");
+    throw new Error(webMessages().artifact.downloadUnavailable);
+  }
 }
 
 /** File System Access API のハンドルがあれば上書き、なければダウンロードする */
@@ -57,11 +59,7 @@ export async function deliver(saved: Saved, handle: FileSystemFileHandle | null)
     await writable.close();
     return;
   }
-  const downloads = await artifactDownloads();
-  if (downloads !== null) {
-    await downloads.save({ filename: saved.fileName, data: blob });
-    return;
-  }
+  if (inArtifact()) return deliverToHost(saved.fileName, blob);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

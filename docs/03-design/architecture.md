@@ -136,6 +136,7 @@ sequenceDiagram
 | 場面 | LLM の所在 | 方針 |
 |---|---|---|
 | Web / 拡張 / デスクトップの提案・PII 検出 | Harie が呼ぶ | BYOK（ユーザーの API キーをローカル保存）。Anthropic のキーを貼るか、OpenRouter の OAuth（PKCE）で接続する（[ADR-0012](../adr/0012-openrouter-oauth.md)）。Harie が費用を持つプロキシは置かない（利用者が増えたら別の ADR で再検討） |
+| Claude のアーティファクトの中の提案・PII 検出 | Harie が呼ぶ | ホストの `sample` 機能で、見ている人の Claude アカウントを使う（`createClaudeHostClient`、[ADR-0019](../adr/0019-claude-artifact-host.md)）。キーは使わない。画像はホストに縮められないよう約 1.1 メガピクセル以下にして渡す |
 | MCP 経由 | MCP クライアント側の LLM | MCP サーバーは LLM を呼ばない。画像と注釈を返し、変更を受け付けるだけ。提案はクライアント側の LLM が行う |
 
 - 既定モデルは画像入力に対応した Claude の最新モデル（`claude-opus-5-5`）。`packages/ai` はプロバイダ非依存のインターフェース（`LlmClient`）にして、テストではモックを注入する。
@@ -156,6 +157,7 @@ sequenceDiagram
 |---|---|---|
 | Web（Chrome/Edge） | File System Access API / D&D / クリップボード | 同じファイルへ上書き可能 |
 | Web（Safari/Firefox） | `<input type=file>` / D&D | ダウンロード（上書き不可） |
+| Claude のアーティファクト | `<input type=file>` / D&D / 貼り付け / みんなの画像 / Google Drive | ホストの `downloads`（上書き不可） / みんなの画像 / Google Drive（[ADR-0019](../adr/0019-claude-artifact-host.md)） |
 | Chrome 拡張 | キャプチャ結果 / ファイル | `chrome.downloads` |
 | デスクトップ | OS のファイルダイアログ / D&D / クリップボード / ファイル関連付け（「このアプリで開く」） | Harie ファイルは直接上書き |
 | MCP | パス指定 | パス指定（上書き前にバックアップを任意で作成） |

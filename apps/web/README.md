@@ -58,8 +58,26 @@ Playwright のブラウザが入っていない環境では `HARIE_CHROMIUM_PATH
 HARIE_WEB_TARGET=artifact pnpm --filter @harie/web build   # → apps/web/dist/（相対パス、PWA なし）
 ```
 
-できた `apps/web/dist/` を丸ごとアーティファクトのファイルとして公開し、`downloads` 機能を宣言する。
+できた `apps/web/dist/` を丸ごとアーティファクトのファイルとして公開し、使う機能を宣言する（[ADR-0019](../../docs/adr/0019-claude-artifact-host.md)）。
 
+```json
+{
+  "downloads": {},
+  "sample": { "images": true },
+  "db": {},
+  "assets": { "upload": "interact" },
+  "user": { "scopes": ["profile"] },
+  "comments": { "customAnchors": true },
+  "mcp": {
+    "servers": [
+      { "server": "Google Drive", "tools": ["search_files", "download_file_content", "create_file"] }
+    ]
+  }
+}
+```
+
+- 宣言していない機能や、見ている人が使えない機能は、その操作を出さない。やり取りは `src/artifact/` にまとめる。
+- 新しい機能を足すときは、先に宣言を更新してからページを公開する。
 - アーティファクトの枠（別オリジンの sandbox iframe）では Service Worker とページからのダウンロードが使えない。そのため PWA を外し、保存は `claude.use("downloads")` に渡す（`src/save.ts`）。
-- File System Access API の選択画面も出せないので、別オリジンの iframe では `<input type="file">` で開く（`src/Start.tsx`）。上書き保存はできず、毎回ダウンロードになる。
-- クリップボードからの読み込み（「クリップボードの画像を開く」）は枠の中では断られる。貼り付け（⌘V / Ctrl+V）とドロップは使える。
+- File System Access API の選択画面も出せないので、アーティファクトの中では `<input type="file">` で開く（`src/Start.tsx`）。上書き保存はできず、毎回ダウンロードになる。
+- クリップボードからの読み込み（「クリップボードの画像を開く」）は枠の中では断られるので、ボタンを出さない。貼り付け（⌘V / Ctrl+V）とドロップは使える。

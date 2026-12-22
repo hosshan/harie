@@ -29,6 +29,7 @@ export class AiError extends Error {
     message: string,
     readonly kind:
       | "auth"
+      | "not-allowed"
       | "credits"
       | "rate-limit"
       | "refusal"
@@ -44,12 +45,13 @@ export class AiError extends Error {
 /** LLM に送る画像の最大辺。これより大きい画像は呼び出し側で縮小して送る */
 export const MAX_IMAGE_EDGE = 1568;
 
-/** 縦横比を保って maxEdge に収める大きさと、元の座標に戻す倍率 */
+/** 縦横比を保って maxEdge（と、あれば画素数 maxPixels）に収める大きさと、元の座標に戻す倍率 */
 export function fitWithin(
   width: number,
   height: number,
   maxEdge = MAX_IMAGE_EDGE,
+  maxPixels = Number.POSITIVE_INFINITY,
 ): { width: number; height: number; scale: number } {
-  const k = Math.min(1, maxEdge / Math.max(width, height));
+  const k = Math.min(1, maxEdge / Math.max(width, height), Math.sqrt(maxPixels / (width * height)));
   return { width: Math.round(width * k), height: Math.round(height * k), scale: 1 / k };
 }
