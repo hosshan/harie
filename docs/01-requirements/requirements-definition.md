@@ -43,6 +43,7 @@
 | FR-FILE-14 | Web エディタをアプリとしてインストールしていると、OS の「このアプリで開く」で画像（JPEG / PNG と FR-FILE-15 の形式）を Harie で開ける。開いた Harie ファイルは、保存でそのファイルに上書きできる（ブラウザが File Handling API に対応しているとき） | Next |
 | FR-FILE-15 | JPEG / PNG 以外の画像（SVG・WebP・GIF・BMP・AVIF・HEIC）も開いて注釈を付けられる。開くとき・画像を差し替えるときに一度だけ PNG（HEIC・AVIF は JPEG）に変換してベース画像にし、保存形式は JPEG / PNG のまま。MCP・CLI・Skill は SVG・WebP・GIF・HEIC（[ADR-0016](../adr/0016-import-other-image-formats.md)） | Next |
 | FR-FILE-16 | 保存する画像のまわりに仕上げ（エディタでは 枠線・影・角丸 をそれぞれ付け外しでき、組み合わせられる。角の丸み・枠線の太さと色は後から変えられる。影の余白は透明で、JPEG では白）を付けられる。白い背景のヘルプページに貼っても画像の境目が分かるようにする。仕上げは注釈データに持ち、保存後も変えたり外したりできる。注釈の座標は変わらない。透明は PNG のときだけ。MCP・Skill からも指定できる（[ADR-0017](../adr/0017-image-frame.md)） | Next |
+| FR-FILE-17 | Claude のアーティファクトの中では、Google Drive の画像を探して開き、編集した画像を Drive に新しいファイルとして保存できる（[ADR-0019](../adr/0019-claude-artifact-host.md)） | Next |
 
 ### 2.2 注釈編集（EDIT）
 
@@ -126,16 +127,6 @@
 | FR-MCP-07 | Web エディタから MCP サーバーを Claude Code / Claude Desktop に登録する方法を案内し、コマンドと設定をコピーできる | MVP |
 | FR-MCP-08 | 「どこに何を補足するか」の手引き（AI 提案と同じ基準）と作業手順を、MCP のプロンプトとサーバーの instructions でクライアントの LLM に渡す | MVP |
 | FR-MCP-09 | MCP を設定できない環境（claude.ai、クラウドのセッション）向けに、MCP と同じ操作を Claude の Skill として提供する。貼り付け・アップロードされた画像（拡張子なしを含む）を見つけて取り込め、画像は必要なときだけファイルで渡す | Next |
-
-### 2.7 チームでの利用（TEAM）
-
-Claude のアーティファクトとして配信したときだけの機能（[ADR-0019](../adr/0019-claude-artifact-host.md)）。
-
-| ID | 要件 | 優先度 |
-|---|---|---|
-| FR-TEAM-01 | 編集した画像を共有画像に置き、同じアーティファクトを開ける人が一覧から開いて直せる。ほかの人が先に更新していたら上書きしない | Next |
-| FR-TEAM-02 | 共有画像の注釈（または画像の中の位置）にコメントを付けられる。注釈を動かすとコメントも付いていく | Next |
-| FR-TEAM-03 | Google Drive の画像を探して開き、編集した画像を Drive に保存できる | Next |
 
 ## 3. 非機能要件
 

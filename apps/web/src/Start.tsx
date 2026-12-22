@@ -7,6 +7,7 @@ import {
   matchesShortcut,
 } from "@harie/editor";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useAiCredential } from "./ai/api-key";
 import { inArtifact } from "./artifact/host";
 import { canReadClipboard, canReadClipboardSilently, readClipboardImage } from "./clipboard-image";
 import { Button } from "./components/ui/button";
@@ -233,12 +234,16 @@ export function StartHint({
   clipboard?: ClipboardIntake | null;
 }) {
   const m = useWebMessages();
+  const ai = useAiCredential() !== null;
   return (
     <div className="app-drop">
       <p>{m.open.dropHint(formatShortcut("paste", isMacPlatform()))}</p>
       {clipboard !== null && <ClipboardButton clipboard={clipboard} />}
       {inArtifact() ? (
-        <p className="harie-muted">{m.artifact.hint}</p>
+        <>
+          {ai && <p>{m.artifact.hintAi}</p>}
+          <p className="harie-muted">{m.artifact.hint}</p>
+        </>
       ) : (
         <>
           <p className="harie-muted">{m.open.formats}</p>

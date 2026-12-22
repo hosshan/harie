@@ -18,7 +18,6 @@ import { type PiiMask, recordPiiApplied } from "@harie/model";
 import { estimateImageScale, rebaseDocument } from "@harie/render";
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { AiPiiPanel, useAiSuggest } from "./ai/AiPanel";
-import { useGuideComments } from "./artifact/comments";
 import { browserRenderer } from "./browser-renderer";
 import { canCopyImage, copyImage } from "./copy";
 import { Header, type HeaderAction, HeaderButton } from "./Header";
@@ -46,7 +45,7 @@ export function pickableElements(dom: DomSnapshot): PickableElement[] {
   });
 }
 
-/** Workspace の外の画面（アーティファクトの共有画像）から、開いている画像を扱う */
+/** Workspace の外の画面（アーティファクトの Google Drive）から、開いている画像を扱う */
 export type WorkspaceHandle = {
   isDirty: () => boolean;
   /** 今の状態を保存用の画像にして渡す。渡し終えたら保存済みにする。失敗したらそのまま投げる */
@@ -74,13 +73,7 @@ export type WorkspaceProps = {
   onDirtyChange?: (dirty: boolean) => void;
   /** 外の画面から保存できるように、操作を受け取る ref */
   handle?: Ref<WorkspaceHandle>;
-  /** 共有画像に置いた画像なら、その ID。注釈にコメントを付けられるようにする */
-  guide?: string | null;
-  /** 別の画像に付いたコメントが選ばれた */
-  onRevealGuide?: (guide: string) => void;
 };
-
-const ignoreReveal = () => {};
 
 /** 開いた 1 枚の画像の編集画面（保存・マスク・AI を含む）。Web と Chrome 拡張で共通 */
 export function Workspace({
@@ -93,8 +86,6 @@ export function Workspace({
   actions = [],
   onDirtyChange,
   handle,
-  guide = null,
-  onRevealGuide = ignoreReveal,
 }: WorkspaceProps) {
   const m = useWebMessages();
   const em = useMessages(EDITOR_MESSAGES);
@@ -187,7 +178,6 @@ export function Workspace({
     }
   };
   useImperativeHandle(handle, () => ({ isDirty: () => dirty, saveTo }));
-  useGuideComments(state.doc, guide, onRevealGuide);
 
   const save = async () => {
     setStatus(m.save.saving);
@@ -486,6 +476,7 @@ export function Workspace({
             )}
           </div>
         )}
+        {aiSuggest.bar}
         <Editor
           state={state}
           dispatch={dispatch}

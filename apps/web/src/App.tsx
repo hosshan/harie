@@ -1,8 +1,7 @@
 // Web エディタ。画像を開く → 注釈を編集する（AI の提案・個人情報の検出を含む） → 保存する
 import { useCallback, useRef, useState } from "react";
-import type { GuideRef } from "./artifact/guides";
+import { useDrive } from "./artifact/DriveDialog";
 import { inArtifact } from "./artifact/host";
-import { useSharedImages } from "./artifact/SharedImages";
 import { loadDisplayFonts } from "./fonts";
 import { useGuide } from "./Guide";
 import { Header, HeaderButton } from "./Header";
@@ -44,29 +43,23 @@ export function App() {
   const [loadId, setLoadId] = useState(0);
   const guide = useGuide();
   const workspace = useRef<WorkspaceHandle>(null);
-  // 開いている画像が共有画像のどれか（アーティファクトだけ、FR-TEAM-01）
-  const [shared, setShared] = useState<GuideRef | null>(null);
 
-  const show = useCallback(
-    (next: Opened, fileHandle: FileSystemFileHandle | null, ref: GuideRef | null = null) => {
-      loadDisplayFonts();
-      setError(null);
-      setOpened(next);
-      setHandle(fileHandle);
-      setShared(ref);
-      setLoadId((n) => n + 1);
-    },
-    [],
-  );
+  const show = useCallback((next: Opened, fileHandle: FileSystemFileHandle | null) => {
+    loadDisplayFonts();
+    setError(null);
+    setOpened(next);
+    setHandle(fileHandle);
+    setLoadId((n) => n + 1);
+  }, []);
 
   const open = useCallback(
-    async (file: File, fileHandle: FileSystemFileHandle | null, ref: GuideRef | null = null) => {
+    async (file: File, fileHandle: FileSystemFileHandle | null) => {
       const result = await loadImageFile(file.name, new Uint8Array(await file.arrayBuffer()));
       if (!result.ok) {
         setError(result.message);
         return;
       }
-      show(result.opened, fileHandle, ref);
+      show(result.opened, fileHandle);
     },
     [show],
   );
@@ -80,18 +73,13 @@ export function App() {
   // Mac の ⌃⌘⇧4 などでクリップボードに撮った画像を、画像を開く前の画面から開く（FR-CAP-13）
   const clipboard = useClipboardImage((file) => void open(file, null), opened === null);
 
-  const images = useSharedImages({
-    current: shared,
-    onCurrentChange: setShared,
-    onOpen: (file, ref) => open(file, null, ref),
-    workspace,
-  });
+  const drive = useDrive({ onOpen: (file) => open(file, null), workspace });
   // アーティファクトでは、ほかのツールの入れ方の案内（連携）は出さない
-  const actions = inArtifact() ? images.actions : [guide.action];
+  const actions = inArtifact() ? drive.actions : [guide.action];
 
   return (
     <div className="app">
-      {images.dialog}
+      {drive.dialog}
       {guide.dialog}
       {input}
       {error !== null && (
@@ -135,12 +123,10 @@ export function App() {
             setHandle(target);
           }}
           onChange={setOpened}
-          onReopen={(next) => show(next, handle, shared)}
+          onReopen={(next) => show(next, handle)}
           onOpenImage={pick}
           actions={actions}
           handle={workspace}
-          guide={shared?.id ?? null}
-          onRevealGuide={images.reveal}
         />
       )}
     </div>

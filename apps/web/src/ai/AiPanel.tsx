@@ -81,10 +81,13 @@ export type AiSuggestOptions = {
 /**
  * AI の補足提案（FR-AI-01, 02）。AI に接続しているときだけ、パレットに「AI提案」を出し、押すとダイアログで
  * 説明したいことなどを聞いてから送る。普段の画面には何も足さない。提案が残っている間だけ、右の欄の末尾に
- * まとめて採用・却下する欄を出す
+ * まとめて採用・却下する欄を出す。
+ * アーティファクトの中（見ている人の Claude を使う）では、パレットとダイアログの代わりに、画像の上に入力欄を出す（ADR-0019）
  */
 export function useAiSuggest({ doc, dispatch, base, dom, scale = 1, onStatus }: AiSuggestOptions): {
   action: PaletteAction | null;
+  /** 画像の上に出す入力欄。アーティファクトの中だけ */
+  bar: ReactNode;
   dialog: ReactNode;
   pendingCard: ReactNode;
 } {
@@ -97,7 +100,7 @@ export function useAiSuggest({ doc, dispatch, base, dom, scale = 1, onStatus }: 
   const allIds = pending.flatMap(ids);
 
   const action: PaletteAction | null =
-    credential === null
+    credential === null || credential.provider === "claude"
       ? null
       : {
           id: "ai-suggest",
@@ -105,6 +108,55 @@ export function useAiSuggest({ doc, dispatch, base, dom, scale = 1, onStatus }: 
           icon: ACTION_ICONS.sparkles,
           onClick: () => setOpen(true),
         };
+
+  const suggest = async (request: SuggestRequest) => {
+    if (credential === null) return;
+    const { runSuggest } = await import("./run");
+    const found = await runSuggest(credential, base, doc, request, locale, dom, scale);
+    // 提案はまとめて 1 回の操作として追加する（元に戻すで一度に消せる）
+    dispatch({
+      type: "apply",
+      ops: found.flatMap((s) => s.annotations.map((annotation) => ({ op: "add", annotation }))),
+    });
+    setSuggestions((prev) => [...prev, ...found]);
+    onStatus(found.length === 0 ? m.ai.noSuggestions : m.ai.suggested(found.length));
+  };
+
+  const adoptAll = (
+    <>
+      <button
+        type="button"
+        className="app-ai-adopt"
+        onClick={() => dispatch({ type: "apply", ops: adoptSuggestionOps(doc, allIds) })}
+      >
+        {m.ai.adoptAll}
+      </button>
+      <button
+        type="button"
+        className="app-ai-reject"
+        onClick={() => dispatch({ type: "apply", ops: rejectSuggestionOps(doc, allIds) })}
+      >
+        {m.ai.rejectAll}
+      </button>
+    </>
+  );
+
+  const bar =
+    credential?.provider === "claude" ? (
+      <AiSuggestBar
+        withDom={dom !== undefined}
+        onRun={suggest}
+        // 右の欄の採用の操作は下に隠れることがあるので、頼んだ場所でまとめて選べるようにする
+        review={
+          pending.length > 0 && (
+            <>
+              <strong>{m.ai.suggestions(pending.length)}</strong>
+              {adoptAll}
+            </>
+          )
+        }
+      />
+    ) : null;
 
   const dialog = (
     <Modal open={open} label={m.ai.title} onClose={() => setOpen(false)} className="app-ai-dialog">
@@ -114,17 +166,7 @@ export function useAiSuggest({ doc, dispatch, base, dom, scale = 1, onStatus }: 
           withDom={dom !== undefined}
           onCancel={() => setOpen(false)}
           onRun={async (request) => {
-            const { runSuggest } = await import("./run");
-            const found = await runSuggest(credential, base, doc, request, locale, dom, scale);
-            // 提案はまとめて 1 回の操作として追加する（元に戻すで一度に消せる）
-            dispatch({
-              type: "apply",
-              ops: found.flatMap((s) =>
-                s.annotations.map((annotation) => ({ op: "add", annotation })),
-              ),
-            });
-            setSuggestions((prev) => [...prev, ...found]);
-            onStatus(found.length === 0 ? m.ai.noSuggestions : m.ai.suggested(found.length));
+            await suggest(request);
             setOpen(false);
           }}
         />
@@ -159,26 +201,65 @@ export function useAiSuggest({ doc, dispatch, base, dom, scale = 1, onStatus }: 
             </li>
           ))}
         </ol>
-        <p className="app-ai-actions">
-          <button
-            type="button"
-            className="app-ai-adopt"
-            onClick={() => dispatch({ type: "apply", ops: adoptSuggestionOps(doc, allIds) })}
-          >
-            {m.ai.adoptAll}
-          </button>
-          <button
-            type="button"
-            className="app-ai-reject"
-            onClick={() => dispatch({ type: "apply", ops: rejectSuggestionOps(doc, allIds) })}
-          >
-            {m.ai.rejectAll}
-          </button>
-        </p>
+        <p className="app-ai-actions">{adoptAll}</p>
       </section>
     );
 
-  return { action, dialog, pendingCard };
+  return { action, bar, dialog, pendingCard };
+}
+
+type SuggestRequest = ReturnType<typeof toSuggestRequest>;
+
+/**
+ * 画像の上の、AI に提案を頼む入力欄。何を・どこへ送るかをボタンのすぐ下に常に出し、押したことを送信の同意とする
+ * （NFR-SEC-01）。初めて使うときは、ホストも Claude の利用を見ている人に確かめる
+ */
+function AiSuggestBar({
+  withDom,
+  onRun,
+  review,
+}: {
+  withDom: boolean;
+  onRun: (request: SuggestRequest) => Promise<void>;
+  /** 提案が残っている間の、まとめて採用・却下する操作 */
+  review: ReactNode;
+}) {
+  const m = useWebMessages();
+  const [intent, setIntent] = useState("");
+  const { busy, run, feedback } = useRun<"suggest">();
+  return (
+    <form
+      className="app-ai-bar"
+      aria-label={m.ai.title}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (busy !== null) return;
+        void run("suggest", m.ai.suggesting, async () => {
+          await onRun({ intent, context: [] });
+          return "";
+        });
+      }}
+    >
+      <div className="app-ai-bar-row">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          {ACTION_ICONS.sparkles}
+        </svg>
+        <input
+          type="text"
+          aria-label={m.ai.intent}
+          placeholder={m.ai.intentPlaceholder}
+          value={intent}
+          onChange={(e) => setIntent(e.target.value)}
+        />
+        <button type="submit" className="app-primary" disabled={busy !== null}>
+          {m.ai.suggest}
+        </button>
+      </div>
+      {busy === null && <p className="harie-muted">{m.ai.notice(withDom, "claude")}</p>}
+      {feedback}
+      {review && <div className="app-ai-bar-review">{review}</div>}
+    </form>
+  );
 }
 
 /** 提案のダイアログの中身。項目は suggest-context.ts の並びから作る */
@@ -191,7 +272,7 @@ function AiSuggestForm({
   provider: AiProvider;
   withDom: boolean;
   onCancel: () => void;
-  onRun: (request: ReturnType<typeof toSuggestRequest>) => Promise<void>;
+  onRun: (request: SuggestRequest) => Promise<void>;
 }) {
   const m = useWebMessages();
   const fields = suggestContextFields(m);

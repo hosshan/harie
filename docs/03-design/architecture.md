@@ -148,7 +148,7 @@ sequenceDiagram
 - API キーはブラウザの localStorage にだけ置く。ファイル・ログ・エラー文に含めない（NFR-SEC-04）。
 - OpenRouter の接続（FR-AI-05、ADR-0012）: 設定の「OpenRouter で接続」で別のウィンドウに OpenRouter の許可の画面（`code_challenge` は S256）を開き、今のページに `code` 付きで戻す。戻ったウィンドウが `code_verifier`（接続の間だけ localStorage に置く）と合わせてキーに換えて登録し、自分を閉じる。元のウィンドウは `storage` イベントで接続を受け取るので、編集中の画像はそのまま。戻り先に https のページが要るので Web 版だけで出し、Chrome 拡張とデスクトップでは出さない。呼び出しは `createOpenRouterClient` で、モデルは最新の Claude Opus の別名を使う。
 - API キーがなくても使える部分は使えるようにする。DOM があれば、DOM のテキストだけで個人情報の候補を出す（`detectPiiFromDom()`。画像は送らないので同意は求めない。FR-PII-06）。AI への接続はヘッダーの「設定」で行い、設定では Anthropic Console のキー作成画面へのリンクと手順を示す。
-- 普段の画面に AI の操作を足さない。説明の提案は、AI に接続しているときだけパレットの道具の後ろに「AI提案」（きらめきのアイコン。`Editor` の `paletteActions`）を出し、押すとダイアログで説明したいことなどを聞き、送信先の表示と同意を経て送る（`useAiSuggest`）。ダイアログで聞く項目は `apps/web/src/ai/suggest-context.ts` の一覧から作り、項目を足すと入力欄が増え、説明したいこと以外は項目名付きの補足（`SuggestInput.context`）として AI に送る。提案が残っている間だけ、右の欄の末尾にまとめて採用・却下する欄を出す。個人情報を探す操作（DOM のテキストから探す・AI で画像から探す。`AiPiiPanel`）は、個人情報を隠す道具を選んでいる・マスクの範囲があるときだけ、マスクの欄の末尾に出す。
+- 普段の画面に AI の操作を足さない。説明の提案は、AI に接続しているときだけパレットの道具の後ろに「AI提案」（きらめきのアイコン。`Editor` の `paletteActions`）を出し、押すとダイアログで説明したいことなどを聞き、送信先の表示と同意を経て送る（`useAiSuggest`）。ダイアログで聞く項目は `apps/web/src/ai/suggest-context.ts` の一覧から作り、項目を足すと入力欄が増え、説明したいこと以外は項目名付きの補足（`SuggestInput.context`）として AI に送る。アーティファクトの中では、代わりに画像の上へ入力欄を常に出す（ADR-0019）。提案が残っている間だけ、右の欄の末尾にまとめて採用・却下する欄を出す。個人情報を探す操作（DOM のテキストから探す・AI で画像から探す。`AiPiiPanel`）は、個人情報を隠す道具を選んでいる・マスクの範囲があるときだけ、マスクの欄の末尾に出す。
 - 評価: `packages/ai/eval` の合成画面（架空の値の個人情報と正解の範囲を持つ）で、PII の再現率・適合率と、提案が狙いの要素を指す割合を測る。認証は API キーか、Claude のプランの `CLAUDE_CODE_OAUTH_TOKEN`（Claude Agent SDK 経由。評価専用）。実際に Claude を呼ぶため CI では動かさない。手順は `packages/ai/CLAUDE.md`。
 
 ## 5. 保存先とファイル I/O
@@ -157,7 +157,7 @@ sequenceDiagram
 |---|---|---|
 | Web（Chrome/Edge） | File System Access API / D&D / クリップボード | 同じファイルへ上書き可能 |
 | Web（Safari/Firefox） | `<input type=file>` / D&D | ダウンロード（上書き不可） |
-| Claude のアーティファクト | `<input type=file>` / D&D / 貼り付け / 共有画像 / Google Drive | ホストの `downloads`（上書き不可） / 共有画像 / Google Drive（[ADR-0019](../adr/0019-claude-artifact-host.md)） |
+| Claude のアーティファクト | `<input type=file>` / D&D / 貼り付け / Google Drive | ホストの `downloads`（上書き不可） / Google Drive（[ADR-0019](../adr/0019-claude-artifact-host.md)） |
 | Chrome 拡張 | キャプチャ結果 / ファイル | `chrome.downloads` |
 | デスクトップ | OS のファイルダイアログ / D&D / クリップボード / ファイル関連付け（「このアプリで開く」） | Harie ファイルは直接上書き |
 | MCP | パス指定 | パス指定（上書き前にバックアップを任意で作成） |

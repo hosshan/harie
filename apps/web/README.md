@@ -64,10 +64,6 @@ HARIE_WEB_TARGET=artifact pnpm --filter @harie/web build   # â†’ apps/web/dist/ï
 {
   "downloads": {},
   "sample": { "images": true },
-  "db": {},
-  "assets": { "upload": "interact" },
-  "user": { "scopes": ["profile"] },
-  "comments": { "customAnchors": true },
   "mcp": {
     "servers": [
       { "server": "Google Drive", "tools": ["search_files", "download_file_content", "create_file"] }

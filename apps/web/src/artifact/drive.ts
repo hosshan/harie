@@ -1,4 +1,4 @@
-// Google Drive の画像を開く・Drive に保存する（FR-TEAM-03, ADR-0019）。
+// Google Drive の画像を開く・Drive に保存する（FR-FILE-17, ADR-0019）。
 // 見ている人が Claude につないだ Google Drive コネクタを、ホストの mcp 機能から呼ぶ
 import { toBase64 } from "@harie/render";
 import { z } from "zod";

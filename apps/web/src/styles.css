@@ -327,6 +327,47 @@ input {
   font-size: 12px;
   line-height: 1.5;
 }
+/* 画像の上の、AI に提案を頼む入力欄（アーティファクトだけ） */
+.app-ai-bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.app-ai-bar p {
+  margin: 0;
+  font-size: 12px;
+}
+.app-ai-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.app-ai-bar-row svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-ai-bar-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.app-ai-bar-row [type="text"] {
+  flex: 1;
+  min-width: 160px;
+  padding: 8px 10px;
+}
 .app-ai-actions {
   display: flex;
   flex-wrap: wrap;
@@ -495,71 +536,29 @@ input {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
-/* 共有画像（アーティファクトだけ、FR-TEAM-01） */
-.app-shared-list,
-.app-shared-files {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.app-shared section + section {
-  margin-top: 24px;
-}
-.app-shared-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-}
-.app-shared .app-shared-list > *,
-.app-shared .app-shared-files > * {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-}
-.app-shared-open {
-  display: grid;
-  gap: 2px;
-  width: 100%;
-  padding: 8px;
-  text-align: left;
-  font-size: 12px;
-}
-.app-shared-open img {
-  width: 100%;
-  height: 90px;
-  object-fit: contain;
-  background: var(--surface);
-  border-radius: 4px;
-}
-.app-shared-name,
-.app-shared-files button {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.app-shared-remove {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-}
-.app-shared-search {
+/* Google Drive（アーティファクトだけ、FR-FILE-17） */
+.app-drive-search {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.app-shared-search [type="search"] {
+.app-drive-search [type="search"] {
   flex: 1;
   min-width: 140px;
 }
-.app-shared-files button {
+.app-drive-files {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.app-drive-files button {
   width: 100%;
-  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-align: left;
 }
-.app-shared-confirm {
+.app-drive-confirm {
   position: sticky;
   bottom: 0;
   margin-top: 12px;

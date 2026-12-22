@@ -5,31 +5,6 @@ import { useEffect, useState } from "react";
 
 export type HostDownloads = { save: (req: { filename: string; data: Blob }) => Promise<unknown> };
 
-export type HostAssets = {
-  upload: (blob: Blob) => Promise<{ id: string }>;
-  delete: (id: string) => Promise<unknown>;
-};
-
-type DocSnapshot = { id: string; exists: boolean; data: () => unknown };
-export type HostDb = {
-  doc: (path: string) => {
-    get: () => Promise<DocSnapshot>;
-    set: (data: Record<string, unknown>) => Promise<void>;
-    delete: () => Promise<void>;
-  };
-  collection: (path: string) => {
-    onSnapshot: (
-      next: (snap: { docs: DocSnapshot[]; metadata: { fromCache: boolean } }) => void,
-      error?: (e: unknown) => void,
-    ) => () => void;
-  };
-};
-
-export type HostUser = {
-  id: () => Promise<string | null>;
-  profiles: (ids: readonly string[]) => Promise<Record<string, { name: string }>>;
-};
-
 export type HostMcp = {
   callTool: (
     server: string,
@@ -40,29 +15,10 @@ export type HostMcp = {
   listTools: () => Promise<{ servers: { server: string }[]; fileArgs?: boolean }>;
 };
 
-export type HostPoint = { x: number; y: number };
-export type HostThread = { id: string; anchor: string };
-export type HostAnchors = {
-  compose: (anchor: string, at: HostPoint) => Promise<unknown>;
-  placed: (map: Record<string, HostPoint>) => void;
-  release: () => void;
-};
-export type HostComments = {
-  customAnchors: (callbacks: {
-    mode: (on: boolean) => void;
-    threads: (list: HostThread[]) => void;
-    reveal: (id: string) => void;
-  }) => Promise<HostAnchors>;
-};
-
 type Capabilities = {
   downloads: HostDownloads;
   sample: HostSample;
-  assets: HostAssets;
-  db: HostDb;
-  user: HostUser;
   mcp: HostMcp;
-  comments: HostComments;
 };
 
 type Host = { use: (name: string) => Promise<unknown> };
