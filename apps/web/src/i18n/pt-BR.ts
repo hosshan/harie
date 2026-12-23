@@ -228,6 +228,8 @@ export const ptBR: WebMessages = {
   artifact: {
     hintAi: "Abra uma imagem e a IA pode sugerir caixas e explicações.",
     hint: "As imagens salvas podem ser editadas de novo quando quiser.",
+    site: "Site do Harie",
+    extension: "Capturar com a extensão do Chrome",
     downloadUnavailable: "Não é possível baixar imagens nesta tela.",
     openFailed: "Não foi possível abrir.",
     unsaved: "As alterações não salvas serão perdidas.",

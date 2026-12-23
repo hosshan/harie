@@ -224,6 +224,8 @@ export const es: WebMessages = {
   artifact: {
     hintAi: "Abre una imagen y la IA podrá sugerir recuadros y explicaciones.",
     hint: "Las imágenes guardadas se pueden volver a editar cuando quieras.",
+    site: "Sitio web de Harie",
+    extension: "Capturar con la extensión de Chrome",
     downloadUnavailable: "No se pueden descargar imágenes en esta vista.",
     openFailed: "No se pudo abrir.",
     unsaved: "Se perderán los cambios sin guardar.",
