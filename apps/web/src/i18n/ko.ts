@@ -217,6 +217,8 @@ export const ko: WebMessages = {
   artifact: {
     hintAi: "이미지를 열면 설명용 테두리와 문장을 AI에게 제안받을 수 있습니다.",
     hint: "저장한 이미지는 나중에 몇 번이든 고칠 수 있습니다.",
+    site: "Harie 웹사이트",
+    extension: "Chrome 확장 프로그램으로 캡처하기",
     downloadUnavailable: "이 화면에서는 이미지를 다운로드할 수 없습니다.",
     openFailed: "열지 못했습니다.",
     unsaved: "저장하지 않은 변경 사항이 사라집니다.",

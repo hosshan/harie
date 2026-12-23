@@ -5,6 +5,7 @@ import {
   getLocale,
   isMacPlatform,
   matchesShortcut,
+  useLocale,
 } from "@harie/editor";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useAiCredential } from "./ai/api-key";
@@ -12,6 +13,7 @@ import { inArtifact } from "./artifact/host";
 import { canReadClipboard, canReadClipboardSilently, readClipboardImage } from "./clipboard-image";
 import { Button } from "./components/ui/button";
 import { IMAGE_ACCEPT, IMAGE_ACCEPT_ATTR } from "./import-image";
+import { EXTENSION_STORE_URL, siteUrl } from "./links";
 import { useWebMessages, webMessages } from "./messages";
 
 type PickerWindow = Window & {
@@ -222,6 +224,22 @@ function ClipboardButton({ clipboard }: { clipboard: ClipboardIntake }) {
   );
 }
 
+/** アーティファクトで初めて Harie を知った人に、サイトと Chrome 拡張を案内する（NFR-PLAT-07） */
+function ArtifactLinks() {
+  const m = useWebMessages().artifact;
+  const locale = useLocale();
+  return (
+    <p className="app-start-links">
+      <a href={siteUrl(locale)} target="_blank" rel="noreferrer">
+        {m.site}
+      </a>
+      <a href={EXTENSION_STORE_URL} target="_blank" rel="noreferrer">
+        {m.extension}
+      </a>
+    </p>
+  );
+}
+
 /**
  * 画像を開く前の案内（ドロップ・貼り付けの説明）。`integrations` は Web だけで出す（拡張には「連携」がない）。
  * `clipboard` を渡すと「クリップボードの画像を開く」を出す（FR-CAP-13）
@@ -243,6 +261,7 @@ export function StartHint({
         <>
           {ai && <p>{m.artifact.hintAi}</p>}
           <p className="harie-muted">{m.artifact.hint}</p>
+          <ArtifactLinks />
         </>
       ) : (
         <>

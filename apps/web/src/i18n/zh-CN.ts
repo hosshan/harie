@@ -211,6 +211,8 @@ export const zhCN: WebMessages = {
   artifact: {
     hintAi: "打开图片后，可以让 AI 建议说明用的边框和文字。",
     hint: "保存的图片以后可以随时再编辑。",
+    site: "Harie 网站",
+    extension: "用 Chrome 扩展截图",
     downloadUnavailable: "此页面无法下载图片。",
     openFailed: "无法打开。",
     unsaved: "未保存的更改将会丢失。",

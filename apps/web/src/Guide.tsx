@@ -2,12 +2,10 @@
 // アプリとしての入れ方を示す（FR-CAP-07, FR-MCP-07, NFR-PLAT-06）。拡張の中のエディタでは出さない
 import { type ReactNode, useState } from "react";
 import type { HeaderAction } from "./Header";
+import { EXTENSION_STORE_URL } from "./links";
 import { Modal } from "./Modal";
 import { useWebMessages } from "./messages";
 import { useInstallState } from "./pwa";
-
-export const EXTENSION_STORE_URL =
-  "https://chromewebstore.google.com/detail/harie/dgbghdgnmjcgjdmhfnmcdphkafkbefll";
 
 export const MCP_COMMAND = "claude mcp add harie -- npx -y @harie/mcp --root ~/Pictures/guides";
 

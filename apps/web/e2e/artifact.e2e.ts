@@ -95,6 +95,26 @@ test("NFR-PLAT-07: アーティファクトの中では、連携やキーの案�
   await expect(page.getByRole("dialog").getByText(/API キー|OpenRouter/)).toHaveCount(0);
 });
 
+test("NFR-PLAT-07: 画像を開く前の画面から、表示言語のサイトと Chrome 拡張へ移れる", async ({
+  page,
+}) => {
+  await openArtifact(page);
+  const site = page.getByRole("link", { name: "Harie のサイト" });
+  await expect(site).toHaveAttribute("href", "https://harie.studio/");
+  await expect(page.getByRole("link", { name: "Chrome 拡張で画面を撮る" })).toHaveAttribute(
+    "href",
+    /^https:\/\/chromewebstore\.google\.com\/detail\/harie\//,
+  );
+  await openImage(page);
+  await expect(site).toHaveCount(0);
+  await page.evaluate(() => localStorage.setItem("harie.locale", "pt-BR"));
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Site do Harie" })).toHaveAttribute(
+    "href",
+    "https://harie.studio/pt-br/",
+  );
+});
+
 test("NFR-PLAT-07: 保存はホストに渡し、断られたときや使えないときに保存済みにしない", async ({
   page,
 }) => {

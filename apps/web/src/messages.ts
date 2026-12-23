@@ -234,6 +234,8 @@ const ja = {
   artifact: {
     hintAi: "画像を開くと、説明の枠と文章を AI に提案してもらえます。",
     hint: "保存した画像は、あとから何度でも直せます。",
+    site: "Harie のサイト",
+    extension: "Chrome 拡張で画面を撮る",
     downloadUnavailable: "この画面では画像をダウンロードできません。",
     openFailed: "開けませんでした。",
     unsaved: "保存していない変更は失われます。",
@@ -476,6 +478,8 @@ const en: WebMessages = {
   artifact: {
     hintAi: "Open an image and AI can suggest boxes and explanations for it.",
     hint: "Saved images can be edited again anytime.",
+    site: "Harie website",
+    extension: "Capture with the Chrome extension",
     downloadUnavailable: "Images can't be downloaded in this view.",
     openFailed: "Couldn't open the image.",
     unsaved: "Unsaved changes will be lost.",

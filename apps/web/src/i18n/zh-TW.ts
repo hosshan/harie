@@ -211,6 +211,8 @@ export const zhTW: WebMessages = {
   artifact: {
     hintAi: "開啟圖片後，可以請 AI 建議說明用的外框和文字。",
     hint: "儲存的圖片之後可以隨時再編輯。",
+    site: "Harie 網站",
+    extension: "用 Chrome 擴充功能擷取畫面",
     downloadUnavailable: "這個畫面無法下載圖片。",
     openFailed: "無法開啟。",
     unsaved: "尚未儲存的變更將會遺失。",

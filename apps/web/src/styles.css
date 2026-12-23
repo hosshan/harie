@@ -271,6 +271,17 @@ input {
   border-radius: 12px;
   padding: 48px 16px;
 }
+.app-start-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-top: 24px;
+  font-size: 13px;
+}
+.app-start-links a {
+  color: var(--accent-text);
+}
 .app-error,
 .app-warning {
   margin: 0;
