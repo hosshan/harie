@@ -162,7 +162,9 @@ export const zhCN: WebMessages = {
     intent: "想说明的内容",
     intentPlaceholder: "想说明的内容（例：如何设置通知）",
     notice: (withDom, provider) =>
-      `点击按钮后，会把这张图片${withDom ? "以及截取页面的文字和元素位置" : ""}发送到${{ claude: "你账号的 Claude", openrouter: "经由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。如果图片中有个人信息，请先隐藏再使用。`,
+      `点击按钮后，会把这张图片${withDom ? "以及截取页面的文字和元素位置" : ""}发送到${{ claude: "你账号的 Claude", openrouter: "经由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。`,
+    hideFirst: "如果图片中有个人信息，请先隐藏再使用。",
+    sentAsIs: "图片中的个人信息也会原样发送。不想发送的部分请先隐藏。",
     consent: "同意发送这张图片",
     suggest: "AI 建议",
     detectPii: "用 AI 在图片中查找",

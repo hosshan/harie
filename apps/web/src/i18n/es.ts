@@ -170,7 +170,10 @@ export const es: WebMessages = {
     intent: "Qué quieres explicar",
     intentPlaceholder: "Qué quieres explicar (p. ej., cómo configurar las notificaciones)",
     notice: (withDom, provider) =>
-      `Al pulsar un botón, esta imagen${withDom ? " y el texto y la posición de los elementos de la página capturada" : ""} se enviarán a ${{ claude: "Claude, con tu propia cuenta", openrouter: "Claude de Anthropic a través de OpenRouter", anthropic: "la API de Claude de Anthropic" }[provider]}. Si se ven datos personales, ocúltalos antes.`,
+      `Al pulsar un botón, esta imagen${withDom ? " y el texto y la posición de los elementos de la página capturada" : ""} se enviarán a ${{ claude: "Claude, con tu propia cuenta", openrouter: "Claude de Anthropic a través de OpenRouter", anthropic: "la API de Claude de Anthropic" }[provider]}.`,
+    hideFirst: " Si se ven datos personales, ocúltalos antes.",
+    sentAsIs:
+      " Los datos personales que aparezcan se envían tal cual; oculta antes lo que no quieras enviar.",
     consent: "Acepto enviar esta imagen",
     suggest: "Sugerir con IA",
     detectPii: "Buscar en la imagen con IA",

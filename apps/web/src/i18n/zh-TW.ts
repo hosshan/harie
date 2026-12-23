@@ -162,7 +162,9 @@ export const zhTW: WebMessages = {
     intent: "想說明的內容",
     intentPlaceholder: "想說明的內容（例：如何設定通知）",
     notice: (withDom, provider) =>
-      `按下按鈕後，會把這張圖片${withDom ? "以及擷取頁面的文字和元素位置" : ""}傳送到${{ claude: "你帳號的 Claude", openrouter: "經由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。如果圖片中有個人資料，請先隱藏再使用。`,
+      `按下按鈕後，會把這張圖片${withDom ? "以及擷取頁面的文字和元素位置" : ""}傳送到${{ claude: "你帳號的 Claude", openrouter: "經由 OpenRouter 的 Anthropic Claude", anthropic: " Anthropic 的 Claude API" }[provider]}。`,
+    hideFirst: "如果圖片中有個人資料，請先隱藏再使用。",
+    sentAsIs: "圖片中的個人資料也會原樣傳送。不想傳送的部分請先隱藏。",
     consent: "同意傳送這張圖片",
     suggest: "AI 建議",
     detectPii: "用 AI 從圖片中尋找",

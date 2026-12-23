@@ -255,7 +255,9 @@ function AiSuggestBar({
           {m.ai.suggest}
         </button>
       </div>
-      {busy === null && <p className="harie-muted">{m.ai.notice(withDom, "claude")}</p>}
+      {busy === null && (
+        <p className="harie-muted">{m.ai.notice(withDom, "claude") + m.ai.hideFirst}</p>
+      )}
       {feedback}
       {review && <div className="app-ai-bar-review">{review}</div>}
     </form>
@@ -304,6 +306,7 @@ function AiSuggestForm({
       <AiConsent
         withDom={withDom}
         provider={provider}
+        advice={m.ai.hideFirst}
         consent={consent}
         onConsentChange={setConsent}
       />
@@ -339,6 +342,8 @@ export function AiPiiPanel({ doc, base, onPiiFound, dom }: AiPiiPanelProps) {
   const [consent, setConsent] = useState(false);
   const { busy, run, feedback } = useRun<"pii" | "local-pii">();
   if (dom === undefined && credential === null) return null;
+  // アーティファクトの中では、提案の入力欄と同じく、送信先を出したうえで押したことを同意とする（ADR-0019）
+  const noCheck = credential?.provider === "claude";
 
   // DOM のテキストだけで探す。画像は送らないので、同意は求めない
   const runLocal = (snapshot: DomSnapshot) =>
@@ -372,14 +377,25 @@ export function AiPiiPanel({ doc, base, onPiiFound, dom }: AiPiiPanelProps) {
       )}
       {credential !== null && (
         <>
-          <AiConsent
-            withDom={dom !== undefined}
-            provider={credential.provider}
-            consent={consent}
-            onConsentChange={setConsent}
-          />
+          {noCheck ? (
+            <p className="app-ai-notice">
+              {m.ai.notice(dom !== undefined, credential.provider) + m.ai.sentAsIs}
+            </p>
+          ) : (
+            <AiConsent
+              withDom={dom !== undefined}
+              provider={credential.provider}
+              advice={m.ai.sentAsIs}
+              consent={consent}
+              onConsentChange={setConsent}
+            />
+          )}
           <div className="app-ai-actions">
-            <button type="button" disabled={!consent || busy !== null} onClick={runAi}>
+            <button
+              type="button"
+              disabled={(!noCheck && !consent) || busy !== null}
+              onClick={runAi}
+            >
               {m.ai.detectPii}
             </button>
           </div>
@@ -393,16 +409,18 @@ export function AiPiiPanel({ doc, base, onPiiFound, dom }: AiPiiPanelProps) {
 type AiConsentProps = {
   withDom: boolean;
   provider: AiProvider;
+  /** 個人情報が写っているときにどうするか */
+  advice: string;
   consent: boolean;
   onConsentChange: (consent: boolean) => void;
 };
 
 /** 送信先の表示と同意。同意がないと送るボタンを押せない（NFR-SEC-01） */
-function AiConsent({ withDom, provider, consent, onConsentChange }: AiConsentProps) {
+function AiConsent({ withDom, provider, advice, consent, onConsentChange }: AiConsentProps) {
   const m = useWebMessages();
   return (
     <>
-      <p className="app-ai-notice">{m.ai.notice(withDom, provider)}</p>
+      <p className="app-ai-notice">{m.ai.notice(withDom, provider) + advice}</p>
       <label className="app-ai-consent">
         <input
           type="checkbox"

@@ -180,7 +180,10 @@ const ja = {
     intent: "説明したいこと",
     intentPlaceholder: "説明したいこと（例：通知の設定方法）",
     notice: (withDom: boolean, provider: "anthropic" | "openrouter" | "claude") =>
-      `ボタンを押すと、この画像${withDom ? "と、キャプチャしたページの文字・要素の位置" : ""}を${{ claude: " Claude（あなたのアカウント）", openrouter: " OpenRouter 経由で Anthropic の Claude", anthropic: " Anthropic の Claude API" }[provider]} に送信します。個人情報が写っている場合は、先に隠してから使ってください。`,
+      `ボタンを押すと、この画像${withDom ? "と、キャプチャしたページの文字・要素の位置" : ""}を${{ claude: " Claude（あなたのアカウント）", openrouter: " OpenRouter 経由で Anthropic の Claude", anthropic: " Anthropic の Claude API" }[provider]} に送信します。`,
+    hideFirst: "個人情報が写っている場合は、先に隠してから使ってください。",
+    sentAsIs:
+      "個人情報が写っていても、そのまま送信されます。送りたくない部分は、先に隠してください。",
     consent: "この画像を送信してよい",
     suggest: "AIで提案",
     detectPii: "AI で画像から探す",
@@ -419,7 +422,10 @@ const en: WebMessages = {
     intent: "What to explain",
     intentPlaceholder: "What to explain (e.g. how to set up notifications)",
     notice: (withDom, provider) =>
-      `When you press a button, this image${withDom ? " and the text and element positions of the captured page" : ""} will be sent to ${{ claude: "Claude, using your own account", openrouter: "Anthropic's Claude through OpenRouter", anthropic: "Anthropic's Claude API" }[provider]}. If personal info is visible, hide it first.`,
+      `When you press a button, this image${withDom ? " and the text and element positions of the captured page" : ""} will be sent to ${{ claude: "Claude, using your own account", openrouter: "Anthropic's Claude through OpenRouter", anthropic: "Anthropic's Claude API" }[provider]}.`,
+    hideFirst: " If personal info is visible, hide it first.",
+    sentAsIs:
+      " Any personal info in it is sent as is, so hide the parts you don't want to send first.",
     consent: "OK to send this image",
     suggest: "Suggest with AI",
     detectPii: "Search the image with AI",

@@ -165,7 +165,9 @@ export const ko: WebMessages = {
     intent: "설명하고 싶은 내용",
     intentPlaceholder: "설명하고 싶은 내용(예: 알림 설정 방법)",
     notice: (withDom, provider) =>
-      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${{ claude: "내 계정의 Claude", openrouter: "OpenRouter를 거쳐 Anthropic의 Claude", anthropic: "Anthropic의 Claude API" }[provider]}로 보냅니다. 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.`,
+      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${{ claude: "내 계정의 Claude", openrouter: "OpenRouter를 거쳐 Anthropic의 Claude", anthropic: "Anthropic의 Claude API" }[provider]}로 보냅니다.`,
+    hideFirst: " 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.",
+    sentAsIs: " 개인정보가 찍혀 있어도 그대로 보냅니다. 보내고 싶지 않은 부분은 먼저 가려 주세요.",
     consent: "이 이미지를 보내도 됩니다",
     suggest: "AI로 제안",
     detectPii: "AI로 이미지에서 찾기",

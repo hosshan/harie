@@ -26,6 +26,7 @@ async function openArtifact(page: Page, missing: string[] = []) {
             const image = options.images[0];
             const bitmap = image && (await createImageBitmap(image));
             record("sample", { input, pixels: bitmap ? bitmap.width * bitmap.height : 0 });
+            if (!input.includes("suggestions")) return { findings: [] };
             const target = { x: 100, y: 100, width: 200, height: 80 };
             return { suggestions: [{ target, elementIndex: null, text: "通知をオンにします" }] };
           },
@@ -140,6 +141,18 @@ test("FR-AI-06: キーを登録しなくても、見ている人の Claude で A
   await bar.getByRole("button", { name: "すべて採用" }).click();
   await expect(pending).toHaveCount(0);
   await expect(page.locator(".harie-canvas-image rect[stroke]").first()).toBeVisible();
+});
+
+test("FR-AI-06: 個人情報も、送ることを示したうえで、チェックなしで探せる", async ({ page }) => {
+  await openArtifact(page);
+  await openImage(page);
+  await page.getByRole("button", { name: "個人情報を隠す" }).click();
+  const panel = page.getByRole("region", { name: "個人情報を探す" });
+  await expect(panel.getByText(/個人情報が写っていても、そのまま送信されます/)).toBeVisible();
+  await expect(panel.getByRole("checkbox")).toHaveCount(0);
+  await panel.getByRole("button", { name: "AI で画像から探す" }).click();
+  await expect.poll(() => calls(page, "sample")).toHaveLength(1);
+  await expect(panel.getByText(/個人情報らしきものは見つかりませんでした/)).toBeVisible();
 });
 
 test("FR-AI-06: Claude を使えない人には、AI の操作を出さない", async ({ page }) => {

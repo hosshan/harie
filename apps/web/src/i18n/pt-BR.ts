@@ -173,7 +173,10 @@ export const ptBR: WebMessages = {
     intent: "O que você quer explicar",
     intentPlaceholder: "O que você quer explicar (ex.: como configurar as notificações)",
     notice: (withDom, provider) =>
-      `Ao clicar em um botão, esta imagem${withDom ? " e o texto e as posições dos elementos da página capturada" : ""} serão enviados para ${{ claude: "o Claude, usando a sua conta", openrouter: "o Claude da Anthropic por meio do OpenRouter", anthropic: "a API do Claude da Anthropic" }[provider]}. Se houver dados pessoais visíveis, oculte-os antes.`,
+      `Ao clicar em um botão, esta imagem${withDom ? " e o texto e as posições dos elementos da página capturada" : ""} serão enviados para ${{ claude: "o Claude, usando a sua conta", openrouter: "o Claude da Anthropic por meio do OpenRouter", anthropic: "a API do Claude da Anthropic" }[provider]}.`,
+    hideFirst: " Se houver dados pessoais visíveis, oculte-os antes.",
+    sentAsIs:
+      " Os dados pessoais visíveis são enviados como estão; oculte antes o que não quiser enviar.",
     consent: "Concordo em enviar esta imagem",
     suggest: "Sugerir com IA",
     detectPii: "Buscar na imagem com IA",
