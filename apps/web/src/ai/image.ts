@@ -7,8 +7,9 @@ const MAX_BYTES = 4 * 1024 * 1024;
 export async function prepareImage(
   base: { bytes: Uint8Array; mediaType: "image/jpeg" | "image/png" },
   canvas: { width: number; height: number },
+  maxPixels?: number,
 ): Promise<ImageInput> {
-  const fit = fitWithin(canvas.width, canvas.height, MAX_IMAGE_EDGE);
+  const fit = fitWithin(canvas.width, canvas.height, MAX_IMAGE_EDGE, maxPixels);
   if (fit.scale === 1 && base.bytes.length <= MAX_BYTES) {
     return { bytes: base.bytes, mediaType: base.mediaType, ...canvas };
   }

@@ -165,9 +165,11 @@ export const ko: WebMessages = {
     intent: "설명하고 싶은 내용",
     intentPlaceholder: "설명하고 싶은 내용(예: 알림 설정 방법)",
     notice: (withDom, provider) =>
-      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${provider === "openrouter" ? "OpenRouter를 거쳐 Anthropic의 Claude" : "Anthropic의 Claude API"}로 보냅니다. 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.`,
+      `버튼을 누르면 이 이미지${withDom ? "와 캡처한 페이지의 글자·요소 위치" : ""}를 ${{ claude: "내 계정의 Claude", openrouter: "OpenRouter를 거쳐 Anthropic의 Claude", anthropic: "Anthropic의 Claude API" }[provider]}로 보냅니다.`,
+    hideFirst: " 개인정보가 찍혀 있다면 먼저 가린 뒤 사용해 주세요.",
+    sentAsIs: " 개인정보가 찍혀 있어도 그대로 보냅니다. 보내고 싶지 않은 부분은 먼저 가려 주세요.",
     consent: "이 이미지를 보내도 됩니다",
-    suggest: "AI에게 제안받기",
+    suggest: "AI로 제안",
     detectPii: "AI로 이미지에서 찾기",
     piiTitle: "개인정보 찾기",
     localNote:
@@ -189,6 +191,8 @@ export const ko: WebMessages = {
     adoptAll: "모두 채택",
     rejectAll: "모두 거절",
     errors: {
+      "not-allowed":
+        "Claude 사용이 허용되지 않았습니다. 페이지를 새로 고치면 다시 허용할 수 있습니다",
       auth: "API 키가 올바르지 않거나 사용할 권한이 없습니다",
       credits: "OpenRouter 크레딧이 부족합니다. OpenRouter에서 크레딧을 추가해 주세요",
       "rate-limit": "사용 한도에 도달했습니다. 잠시 후 다시 시도해 주세요",
@@ -209,6 +213,25 @@ export const ko: WebMessages = {
       "저장하지 않은 변경 사항이 있습니다. 저장하지 않고 닫으면 변경 사항이 사라집니다.",
     discardOk: (action) => (action === "open" ? "저장하지 않고 열기" : "저장하지 않고 닫기"),
     cancel: "취소",
+  },
+  artifact: {
+    hintAi: "이미지를 열면 설명용 테두리와 문장을 AI에게 제안받을 수 있습니다.",
+    hint: "저장한 이미지는 나중에 몇 번이든 고칠 수 있습니다.",
+    downloadUnavailable: "이 화면에서는 이미지를 다운로드할 수 없습니다.",
+    openFailed: "열지 못했습니다.",
+    unsaved: "저장하지 않은 변경 사항이 사라집니다.",
+    discard: "저장하지 않고 열기",
+    cancel: "취소",
+    close: "닫기",
+    driveSearch: "이미지 이름",
+    driveFind: "찾기",
+    driveSave: "Drive에 저장",
+    driveSaved: (name) => `${name}을(를) Drive에 저장했습니다.`,
+    driveNone: "이미지를 찾지 못했습니다.",
+    driveTooLarge:
+      "이미지가 너무 커서 Drive로 보낼 수 없습니다. 크기를 줄이거나 다운로드해 주세요.",
+    driveFailed:
+      "Google Drive를 사용할 수 없습니다. Claude 설정에서 연결되어 있는지 확인해 주세요.",
   },
   extension: {
     notFound: "캡처를 찾을 수 없습니다. 다시 캡처해 주세요.",

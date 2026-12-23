@@ -881,7 +881,7 @@ test("FR-AI-01, 02, NFR-SEC-01, 04: AI の提案は同意してから送り、�
   // 接続するとパレットに「AI提案」が出て、押すとダイアログで聞く。同意するまでは送れない
   await action.click();
   const dialog = page.getByRole("dialog", { name: "AIでガイドを作成" });
-  const suggest = dialog.getByRole("button", { name: "AI に提案してもらう" });
+  const suggest = dialog.getByRole("button", { name: "AIで提案" });
   await expect(dialog).toContainText("Anthropic の Claude API に送信します");
   await expect(suggest).toBeDisabled();
   await dialog.getByLabel("この画像を送信してよい").check();

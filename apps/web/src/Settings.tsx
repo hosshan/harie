@@ -1,8 +1,9 @@
 // 設定（ヘッダー右端、狭い画面では三点メニュー）。表示言語と、AI に関する設定（OpenRouter の接続か API キー）を持つ
 import { LOCALE_NAMES, LOCALES, setLocale, useLocale } from "@harie/editor";
 import { type ReactNode, useState } from "react";
-import { storeCredential, useAiCredential } from "./ai/api-key";
+import { storeCredential, useStoredCredential } from "./ai/api-key";
 import { canConnectOpenRouter, connectOpenRouter } from "./ai/openrouter-auth";
+import { inArtifact } from "./artifact/host";
 import { Button } from "./components/ui/button";
 import {
   DropdownMenu,
@@ -35,7 +36,8 @@ export function useSettingsDialog(): { open: () => void; dialog: ReactNode } {
         className="app-settings"
       >
         <LanguageSettings />
-        <AiSettings />
+        {/* アーティファクトの中では見ている人の Claude を使うので、つなぐ設定は要らない（ADR-0019） */}
+        {!inArtifact() && <AiSettings />}
         <p className="app-modal-actions">
           <button type="button" onClick={() => setOpen(false)}>
             {m.settings.close}
@@ -94,7 +96,7 @@ function LanguageSettings() {
 
 function AiSettings() {
   const m = useWebMessages();
-  const credential = useAiCredential();
+  const credential = useStoredCredential();
   return (
     <section className="app-settings-section" aria-label={m.settings.ai}>
       <h2>{m.settings.ai}</h2>

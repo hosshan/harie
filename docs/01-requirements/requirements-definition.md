@@ -43,6 +43,7 @@
 | FR-FILE-14 | Web エディタをアプリとしてインストールしていると、OS の「このアプリで開く」で画像（JPEG / PNG と FR-FILE-15 の形式）を Harie で開ける。開いた Harie ファイルは、保存でそのファイルに上書きできる（ブラウザが File Handling API に対応しているとき） | Next |
 | FR-FILE-15 | JPEG / PNG 以外の画像（SVG・WebP・GIF・BMP・AVIF・HEIC）も開いて注釈を付けられる。開くとき・画像を差し替えるときに一度だけ PNG（HEIC・AVIF は JPEG）に変換してベース画像にし、保存形式は JPEG / PNG のまま。MCP・CLI・Skill は SVG・WebP・GIF・HEIC（[ADR-0016](../adr/0016-import-other-image-formats.md)） | Next |
 | FR-FILE-16 | 保存する画像のまわりに仕上げ（エディタでは 枠線・影・角丸 をそれぞれ付け外しでき、組み合わせられる。角の丸み・枠線の太さと色は後から変えられる。影の余白は透明で、JPEG では白）を付けられる。白い背景のヘルプページに貼っても画像の境目が分かるようにする。仕上げは注釈データに持ち、保存後も変えたり外したりできる。注釈の座標は変わらない。透明は PNG のときだけ。MCP・Skill からも指定できる（[ADR-0017](../adr/0017-image-frame.md)） | Next |
+| FR-FILE-17 | Claude のアーティファクトの中では、Google Drive の画像を探して開き、編集した画像を Drive に新しいファイルとして保存できる（[ADR-0019](../adr/0019-claude-artifact-host.md)） | Next |
 
 ### 2.2 注釈編集（EDIT）
 
@@ -99,6 +100,7 @@
 | FR-AI-02 | 提案は注釈として下書き表示し、個別に採用・却下・修正できる | MVP |
 | FR-AI-03 | DOM 情報がある場合は要素の実座標に枠を合わせる（画像認識だけに頼らない） | MVP |
 | FR-AI-05 | AI 機能の接続は、Anthropic の API キーを貼るか、Web 版では OpenRouter の OAuth（PKCE）で接続して行える。編集中の画像は失わない（[ADR-0012](../adr/0012-openrouter-oauth.md)） | MVP |
+| FR-AI-06 | Claude のアーティファクトの中では、キーを登録せずに、見ている人の Claude アカウントで提案と個人情報の検出を使える（[ADR-0019](../adr/0019-claude-artifact-host.md)） | Next |
 | FR-AI-04 | 既存の注釈文言を、指定した文体・用語集に合わせて書き直す | Next |
 
 ### 2.5 個人情報の加工（PII）
@@ -138,6 +140,7 @@
 | NFR-PLAT-04 | モバイルアプリ（iOS / Android）で閲覧・簡易編集 | Later |
 | NFR-PLAT-05 | すべてのプラットフォームで同じ注釈ドキュメントから同じピクセルが出る（レンダリングの一致） | MVP |
 | NFR-PLAT-06 | Web エディタをアプリとしてインストールできる（PWA。ブラウザを開かずに起動し、オフラインでも使える）。ブラウザがインストールを勧められるときは、「連携」の案内からインストールできる | Next |
+| NFR-PLAT-07 | Web エディタを Claude のアーティファクトとして配信できる（`HARIE_WEB_TARGET=artifact` でビルド。PWA を外して相対パスで配信し、保存はホストの downloads 機能、画像はファイル選択・ドロップ・貼り付けで開く。使えない機能の設定や「連携」の案内は出さない） | Next |
 
 ### 3.2 互換性・データ保全（DATA）
 

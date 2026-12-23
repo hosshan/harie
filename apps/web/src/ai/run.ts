@@ -1,10 +1,13 @@
 // AI の呼び出し。Claude API の SDK を含むので、AI を使うときにだけ読み込む（AiPanel から import() する）。
-// 接続先は Anthropic（API キー）か OpenRouter（ADR-0012）
+// 接続先は Anthropic（API キー）か OpenRouter（ADR-0012）、アーティファクトの中では見ている人の Claude（ADR-0019）
 import {
   createAnthropicClient,
+  createClaudeHostClient,
   createOpenRouterClient,
   type DomSnapshot,
   detectPii,
+  HOST_MAX_PIXELS,
+  type LlmClient,
   type PiiCandidate,
   type SuggestContext,
   type Suggestion,
@@ -16,10 +19,19 @@ import { prepareImage } from "./image";
 
 type Base = { bytes: Uint8Array; mediaType: "image/jpeg" | "image/png" };
 
-const client = (credential: AiCredential) =>
-  credential.provider === "openrouter"
-    ? createOpenRouterClient({ apiKey: credential.key, appUrl: window.location.origin })
-    : createAnthropicClient({ apiKey: credential.key, browser: true });
+function client(credential: AiCredential): LlmClient {
+  switch (credential.provider) {
+    case "claude":
+      return createClaudeHostClient(credential.sample);
+    case "openrouter":
+      return createOpenRouterClient({ apiKey: credential.key, appUrl: window.location.origin });
+    case "anthropic":
+      return createAnthropicClient({ apiKey: credential.key, browser: true });
+  }
+}
+
+const maxPixels = (credential: AiCredential) =>
+  credential.provider === "claude" ? HOST_MAX_PIXELS : undefined;
 
 export async function runSuggest(
   credential: AiCredential,
@@ -30,7 +42,7 @@ export async function runSuggest(
   dom?: DomSnapshot,
   scale = 1,
 ): Promise<Suggestion[]> {
-  const image = await prepareImage(base, doc.canvas);
+  const image = await prepareImage(base, doc.canvas, maxPixels(credential));
   return suggestAnnotations({
     client: client(credential),
     image,
@@ -49,7 +61,7 @@ export async function runDetectPii(
   doc: HarieDocument,
   dom?: DomSnapshot,
 ): Promise<PiiCandidate[]> {
-  const image = await prepareImage(base, doc.canvas);
+  const image = await prepareImage(base, doc.canvas, maxPixels(credential));
   return detectPii({
     client: client(credential),
     image,

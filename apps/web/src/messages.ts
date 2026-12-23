@@ -179,10 +179,13 @@ const ja = {
     cancel: "キャンセル",
     intent: "説明したいこと",
     intentPlaceholder: "説明したいこと（例：通知の設定方法）",
-    notice: (withDom: boolean, provider: "anthropic" | "openrouter") =>
-      `ボタンを押すと、この画像${withDom ? "と、キャプチャしたページの文字・要素の位置" : ""}を${provider === "openrouter" ? " OpenRouter 経由で Anthropic の Claude" : " Anthropic の Claude API"} に送信します。個人情報が写っている場合は、先に隠してから使ってください。`,
+    notice: (withDom: boolean, provider: "anthropic" | "openrouter" | "claude") =>
+      `ボタンを押すと、この画像${withDom ? "と、キャプチャしたページの文字・要素の位置" : ""}を${{ claude: " Claude（あなたのアカウント）", openrouter: " OpenRouter 経由で Anthropic の Claude", anthropic: " Anthropic の Claude API" }[provider]} に送信します。`,
+    hideFirst: "個人情報が写っている場合は、先に隠してから使ってください。",
+    sentAsIs:
+      "個人情報が写っていても、そのまま送信されます。送りたくない部分は、先に隠してください。",
     consent: "この画像を送信してよい",
-    suggest: "AI に提案してもらう",
+    suggest: "AIで提案",
     detectPii: "AI で画像から探す",
     piiTitle: "個人情報を探す",
     localNote:
@@ -206,6 +209,7 @@ const ja = {
     adoptAll: "すべて採用",
     rejectAll: "すべて却下",
     errors: {
+      "not-allowed": "Claude の利用が許可されていません。ページを開き直すと、もう一度許可できます",
       auth: "API キーが正しくないか、使える権限がありません",
       credits: "OpenRouter のクレジットが足りません。OpenRouter でクレジットを追加してください",
       "rate-limit": "利用の上限に達しました。しばらくしてから試してください",
@@ -226,6 +230,25 @@ const ja = {
     discardOk: (action: "open" | "close") =>
       action === "open" ? "保存せずに開く" : "保存せずに閉じる",
     cancel: "キャンセル",
+  },
+  artifact: {
+    hintAi: "画像を開くと、説明の枠と文章を AI に提案してもらえます。",
+    hint: "保存した画像は、あとから何度でも直せます。",
+    downloadUnavailable: "この画面では画像をダウンロードできません。",
+    openFailed: "開けませんでした。",
+    unsaved: "保存していない変更は失われます。",
+    discard: "保存せずに開く",
+    cancel: "キャンセル",
+    close: "閉じる",
+    driveSearch: "画像の名前",
+    driveFind: "探す",
+    driveSave: "Drive に保存",
+    driveSaved: (name: string) => `${name} を Drive に保存しました。`,
+    driveNone: "画像が見つかりませんでした。",
+    driveTooLarge:
+      "画像が大きすぎて Drive に送れません。サイズを小さくするか、ダウンロードしてください。",
+    driveFailed:
+      "Google Drive を使えませんでした。Claude の設定で Google Drive をつないでいるか確かめてください。",
   },
   extension: {
     notFound: "キャプチャが見つかりません。もう一度キャプチャしてください。",
@@ -399,9 +422,12 @@ const en: WebMessages = {
     intent: "What to explain",
     intentPlaceholder: "What to explain (e.g. how to set up notifications)",
     notice: (withDom, provider) =>
-      `When you press a button, this image${withDom ? " and the text and element positions of the captured page" : ""} will be sent to ${provider === "openrouter" ? "Anthropic's Claude through OpenRouter" : "Anthropic's Claude API"}. If personal info is visible, hide it first.`,
+      `When you press a button, this image${withDom ? " and the text and element positions of the captured page" : ""} will be sent to ${{ claude: "Claude, using your own account", openrouter: "Anthropic's Claude through OpenRouter", anthropic: "Anthropic's Claude API" }[provider]}.`,
+    hideFirst: " If personal info is visible, hide it first.",
+    sentAsIs:
+      " Any personal info in it is sent as is, so hide the parts you don't want to send first.",
     consent: "OK to send this image",
-    suggest: "Get AI suggestions",
+    suggest: "Suggest with AI",
     detectPii: "Search the image with AI",
     piiTitle: "Find personal info",
     localNote:
@@ -425,6 +451,7 @@ const en: WebMessages = {
     adoptAll: "Accept all",
     rejectAll: "Reject all",
     errors: {
+      "not-allowed": "Claude isn't allowed on this page. Reload the page to allow it",
       auth: "The API key is wrong or doesn't have permission",
       credits: "Not enough OpenRouter credits. Add credits on OpenRouter",
       "rate-limit": "You've hit the usage limit. Please try again later",
@@ -445,6 +472,23 @@ const en: WebMessages = {
     discardClose: "You have unsaved changes. If you close without saving, they will be lost.",
     discardOk: (action) => (action === "open" ? "Open without saving" : "Close without saving"),
     cancel: "Cancel",
+  },
+  artifact: {
+    hintAi: "Open an image and AI can suggest boxes and explanations for it.",
+    hint: "Saved images can be edited again anytime.",
+    downloadUnavailable: "Images can't be downloaded in this view.",
+    openFailed: "Couldn't open the image.",
+    unsaved: "Unsaved changes will be lost.",
+    discard: "Open without saving",
+    cancel: "Cancel",
+    close: "Close",
+    driveSearch: "Image name",
+    driveFind: "Search",
+    driveSave: "Save to Drive",
+    driveSaved: (name) => `Saved ${name} to Drive.`,
+    driveNone: "No images found.",
+    driveTooLarge: "This image is too large to send to Drive. Make it smaller or download it.",
+    driveFailed: "Couldn't use Google Drive. Check that it's connected in your Claude settings.",
   },
   extension: {
     notFound: "Capture not found. Please capture again.",

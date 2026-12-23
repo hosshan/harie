@@ -1,5 +1,7 @@
 // Web エディタ。画像を開く → 注釈を編集する（AI の提案・個人情報の検出を含む） → 保存する
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDrive } from "./artifact/DriveDialog";
+import { inArtifact } from "./artifact/host";
 import { loadDisplayFonts } from "./fonts";
 import { useGuide } from "./Guide";
 import { Header, HeaderButton } from "./Header";
@@ -15,7 +17,7 @@ import {
   useOpenShortcut,
 } from "./Start";
 import { deliver, type Saved } from "./save";
-import { Workspace } from "./Workspace";
+import { Workspace, type WorkspaceHandle } from "./Workspace";
 
 type PickerWindow = Window & {
   showSaveFilePicker?: (options?: object) => Promise<FileSystemFileHandle>;
@@ -40,6 +42,7 @@ export function App() {
   // 開き直すたびにエディタ（と元に戻す履歴）を作り直す。保存で名前が変わっても作り直さない
   const [loadId, setLoadId] = useState(0);
   const guide = useGuide();
+  const workspace = useRef<WorkspaceHandle>(null);
 
   const show = useCallback((next: Opened, fileHandle: FileSystemFileHandle | null) => {
     loadDisplayFonts();
@@ -70,8 +73,13 @@ export function App() {
   // Mac の ⌃⌘⇧4 などでクリップボードに撮った画像を、画像を開く前の画面から開く（FR-CAP-13）
   const clipboard = useClipboardImage((file) => void open(file, null), opened === null);
 
+  const drive = useDrive({ onOpen: (file) => open(file, null), workspace });
+  // アーティファクトでは、ほかのツールの入れ方の案内（連携）は出さない
+  const actions = inArtifact() ? drive.actions : [guide.action];
+
   return (
     <div className="app">
+      {drive.dialog}
       {guide.dialog}
       {input}
       {error !== null && (
@@ -92,7 +100,7 @@ export function App() {
                 {m.open.button}
               </HeaderButton>
             }
-            actions={[guide.action]}
+            actions={actions}
           />
           <StartHint clipboard={clipboard} />
         </>
@@ -117,7 +125,8 @@ export function App() {
           onChange={setOpened}
           onReopen={(next) => show(next, handle)}
           onOpenImage={pick}
-          actions={[guide.action]}
+          actions={actions}
+          handle={workspace}
         />
       )}
     </div>

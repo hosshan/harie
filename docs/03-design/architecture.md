@@ -136,10 +136,11 @@ sequenceDiagram
 | 場面 | LLM の所在 | 方針 |
 |---|---|---|
 | Web / 拡張 / デスクトップの提案・PII 検出 | Harie が呼ぶ | BYOK（ユーザーの API キーをローカル保存）。Anthropic のキーを貼るか、OpenRouter の OAuth（PKCE）で接続する（[ADR-0012](../adr/0012-openrouter-oauth.md)）。Harie が費用を持つプロキシは置かない（利用者が増えたら別の ADR で再検討） |
+| Claude のアーティファクトの中の提案・PII 検出 | Harie が呼ぶ | ホストの `sample` 機能で、見ている人の Claude アカウントを使う（`createClaudeHostClient`、[ADR-0019](../adr/0019-claude-artifact-host.md)）。キーは使わない。画像はホストに縮められないよう約 1.1 メガピクセル以下にして渡す |
 | MCP 経由 | MCP クライアント側の LLM | MCP サーバーは LLM を呼ばない。画像と注釈を返し、変更を受け付けるだけ。提案はクライアント側の LLM が行う |
 
 - 既定モデルは画像入力に対応した Claude の最新モデル（`claude-opus-5-5`）。`packages/ai` はプロバイダ非依存のインターフェース（`LlmClient`）にして、テストではモックを注入する。
-- 画像を外部送信する前に、送信することを UI に明示する（NFR-SEC-01）。Web では送信先の表示と「この画像を送信してよい」の同意がないとボタンを押せない。
+- 画像を外部送信する前に、送信することを UI に明示する（NFR-SEC-01）。Web では送信先の表示と「この画像を送信してよい」の同意がないとボタンを押せない。アーティファクトの中では送信先を常に出し、ボタンを押したことを同意とする（ADR-0019）。
 - 出力は構造化出力（JSON スキーマ）で受け、zod で検証してから使う。断られた（`refusal`）・途中で切れた・形が違う応答は理由付きのエラーにする。
 - 画像は長辺 1568px 以下に縮めて送り、返ってきた座標を元の画像の座標に戻す。
 - 提案 1 件は「強調枠（rect）＋説明の吹き出し（callout）」の 2 つの注釈。吹き出しは枠の右 → 左 → 下 → 上の順で画像に収まる側に置く（`placeCallout()`。番号と吹き出しをまとめて付ける操作と共有）。DOM があれば要素番号か重なり（IoU 0.3 以上）で枠を要素の矩形に合わせる（FR-AI-03）。
@@ -147,7 +148,7 @@ sequenceDiagram
 - API キーはブラウザの localStorage にだけ置く。ファイル・ログ・エラー文に含めない（NFR-SEC-04）。
 - OpenRouter の接続（FR-AI-05、ADR-0012）: 設定の「OpenRouter で接続」で別のウィンドウに OpenRouter の許可の画面（`code_challenge` は S256）を開き、今のページに `code` 付きで戻す。戻ったウィンドウが `code_verifier`（接続の間だけ localStorage に置く）と合わせてキーに換えて登録し、自分を閉じる。元のウィンドウは `storage` イベントで接続を受け取るので、編集中の画像はそのまま。戻り先に https のページが要るので Web 版だけで出し、Chrome 拡張とデスクトップでは出さない。呼び出しは `createOpenRouterClient` で、モデルは最新の Claude Opus の別名を使う。
 - API キーがなくても使える部分は使えるようにする。DOM があれば、DOM のテキストだけで個人情報の候補を出す（`detectPiiFromDom()`。画像は送らないので同意は求めない。FR-PII-06）。AI への接続はヘッダーの「設定」で行い、設定では Anthropic Console のキー作成画面へのリンクと手順を示す。
-- 普段の画面に AI の操作を足さない。説明の提案は、AI に接続しているときだけパレットの道具の後ろに「AI提案」（きらめきのアイコン。`Editor` の `paletteActions`）を出し、押すとダイアログで説明したいことなどを聞き、送信先の表示と同意を経て送る（`useAiSuggest`）。ダイアログで聞く項目は `apps/web/src/ai/suggest-context.ts` の一覧から作り、項目を足すと入力欄が増え、説明したいこと以外は項目名付きの補足（`SuggestInput.context`）として AI に送る。提案が残っている間だけ、右の欄の末尾にまとめて採用・却下する欄を出す。個人情報を探す操作（DOM のテキストから探す・AI で画像から探す。`AiPiiPanel`）は、個人情報を隠す道具を選んでいる・マスクの範囲があるときだけ、マスクの欄の末尾に出す。
+- 普段の画面に AI の操作を足さない。説明の提案は、AI に接続しているときだけパレットの道具の後ろに「AI提案」（きらめきのアイコン。`Editor` の `paletteActions`）を出し、押すとダイアログで説明したいことなどを聞き、送信先の表示と同意を経て送る（`useAiSuggest`）。ダイアログで聞く項目は `apps/web/src/ai/suggest-context.ts` の一覧から作り、項目を足すと入力欄が増え、説明したいこと以外は項目名付きの補足（`SuggestInput.context`）として AI に送る。アーティファクトの中では、代わりに画像の上へ入力欄を常に出す（ADR-0019）。提案が残っている間だけ、右の欄の末尾にまとめて採用・却下する欄を出す。個人情報を探す操作（DOM のテキストから探す・AI で画像から探す。`AiPiiPanel`）は、個人情報を隠す道具を選んでいる・マスクの範囲があるときだけ、マスクの欄の末尾に出す。
 - 評価: `packages/ai/eval` の合成画面（架空の値の個人情報と正解の範囲を持つ）で、PII の再現率・適合率と、提案が狙いの要素を指す割合を測る。認証は API キーか、Claude のプランの `CLAUDE_CODE_OAUTH_TOKEN`（Claude Agent SDK 経由。評価専用）。実際に Claude を呼ぶため CI では動かさない。手順は `packages/ai/CLAUDE.md`。
 
 ## 5. 保存先とファイル I/O
@@ -156,6 +157,7 @@ sequenceDiagram
 |---|---|---|
 | Web（Chrome/Edge） | File System Access API / D&D / クリップボード | 同じファイルへ上書き可能 |
 | Web（Safari/Firefox） | `<input type=file>` / D&D | ダウンロード（上書き不可） |
+| Claude のアーティファクト | `<input type=file>` / D&D / 貼り付け / Google Drive | ホストの `downloads`（上書き不可） / Google Drive（[ADR-0019](../adr/0019-claude-artifact-host.md)） |
 | Chrome 拡張 | キャプチャ結果 / ファイル | `chrome.downloads` |
 | デスクトップ | OS のファイルダイアログ / D&D / クリップボード / ファイル関連付け（「このアプリで開く」） | Harie ファイルは直接上書き |
 | MCP | パス指定 | パス指定（上書き前にバックアップを任意で作成） |

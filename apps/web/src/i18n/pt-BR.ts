@@ -173,9 +173,12 @@ export const ptBR: WebMessages = {
     intent: "O que você quer explicar",
     intentPlaceholder: "O que você quer explicar (ex.: como configurar as notificações)",
     notice: (withDom, provider) =>
-      `Ao clicar em um botão, esta imagem${withDom ? " e o texto e as posições dos elementos da página capturada" : ""} serão enviados para ${provider === "openrouter" ? "o Claude da Anthropic por meio do OpenRouter" : "a API do Claude da Anthropic"}. Se houver dados pessoais visíveis, oculte-os antes.`,
+      `Ao clicar em um botão, esta imagem${withDom ? " e o texto e as posições dos elementos da página capturada" : ""} serão enviados para ${{ claude: "o Claude, usando a sua conta", openrouter: "o Claude da Anthropic por meio do OpenRouter", anthropic: "a API do Claude da Anthropic" }[provider]}.`,
+    hideFirst: " Se houver dados pessoais visíveis, oculte-os antes.",
+    sentAsIs:
+      " Os dados pessoais visíveis são enviados como estão; oculte antes o que não quiser enviar.",
     consent: "Concordo em enviar esta imagem",
-    suggest: "Pedir sugestões à IA",
+    suggest: "Sugerir com IA",
     detectPii: "Buscar na imagem com IA",
     piiTitle: "Encontrar dados pessoais",
     localNote:
@@ -200,6 +203,7 @@ export const ptBR: WebMessages = {
     adoptAll: "Aceitar todas",
     rejectAll: "Descartar todas",
     errors: {
+      "not-allowed": "O uso do Claude não foi permitido. Recarregue a página para permitir",
       auth: "A chave de API está incorreta ou não tem permissão",
       credits: "Créditos insuficientes no OpenRouter. Adicione créditos no OpenRouter",
       "rate-limit": "O limite de uso foi atingido. Tente de novo mais tarde",
@@ -220,6 +224,24 @@ export const ptBR: WebMessages = {
     discardClose: "Há alterações não salvas. Se você fechar sem salvar, elas serão perdidas.",
     discardOk: (action) => (action === "open" ? "Abrir sem salvar" : "Fechar sem salvar"),
     cancel: "Cancelar",
+  },
+  artifact: {
+    hintAi: "Abra uma imagem e a IA pode sugerir caixas e explicações.",
+    hint: "As imagens salvas podem ser editadas de novo quando quiser.",
+    downloadUnavailable: "Não é possível baixar imagens nesta tela.",
+    openFailed: "Não foi possível abrir.",
+    unsaved: "As alterações não salvas serão perdidas.",
+    discard: "Abrir sem salvar",
+    cancel: "Cancelar",
+    close: "Fechar",
+    driveSearch: "Nome da imagem",
+    driveFind: "Buscar",
+    driveSave: "Salvar no Drive",
+    driveSaved: (name) => `${name} foi salva no Drive.`,
+    driveNone: "Nenhuma imagem encontrada.",
+    driveTooLarge: "A imagem é grande demais para enviar ao Drive. Reduza o tamanho ou baixe.",
+    driveFailed:
+      "Não foi possível usar o Google Drive. Verifique se ele está conectado nas configurações do Claude.",
   },
   extension: {
     notFound: "Captura não encontrada. Capture de novo.",

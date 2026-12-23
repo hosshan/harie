@@ -70,7 +70,7 @@ test("FR-CAP-01, 03: 見えている範囲を撮ってエディタで開き、DO
   const dialog = editor.getByRole("dialog", { name: "AIでガイドを作成" });
   await expect(dialog).toContainText("キャプチャしたページの文字・要素の位置");
   await dialog.getByLabel("この画像を送信してよい").check();
-  await dialog.getByRole("button", { name: "AI に提案してもらう" }).click();
+  await dialog.getByRole("button", { name: "AIで提案" }).click();
   await expect(editor.getByRole("region", { name: "AI提案" }).locator("li")).toHaveCount(1);
   expect(prompts[0]).toContain("button (40, 300, 160x40) 変更を保存");
   // 要素番号で指した提案は、要素の矩形に合わせて付く（FR-AI-03）

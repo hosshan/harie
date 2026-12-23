@@ -170,9 +170,12 @@ export const es: WebMessages = {
     intent: "Qué quieres explicar",
     intentPlaceholder: "Qué quieres explicar (p. ej., cómo configurar las notificaciones)",
     notice: (withDom, provider) =>
-      `Al pulsar un botón, esta imagen${withDom ? " y el texto y la posición de los elementos de la página capturada" : ""} se enviarán a ${provider === "openrouter" ? "Claude de Anthropic a través de OpenRouter" : "la API de Claude de Anthropic"}. Si se ven datos personales, ocúltalos antes.`,
+      `Al pulsar un botón, esta imagen${withDom ? " y el texto y la posición de los elementos de la página capturada" : ""} se enviarán a ${{ claude: "Claude, con tu propia cuenta", openrouter: "Claude de Anthropic a través de OpenRouter", anthropic: "la API de Claude de Anthropic" }[provider]}.`,
+    hideFirst: " Si se ven datos personales, ocúltalos antes.",
+    sentAsIs:
+      " Los datos personales que aparezcan se envían tal cual; oculta antes lo que no quieras enviar.",
     consent: "Acepto enviar esta imagen",
-    suggest: "Pedir sugerencias a la IA",
+    suggest: "Sugerir con IA",
     detectPii: "Buscar en la imagen con IA",
     piiTitle: "Buscar datos personales",
     localNote:
@@ -197,6 +200,7 @@ export const es: WebMessages = {
     adoptAll: "Aceptar todas",
     rejectAll: "Descartar todas",
     errors: {
+      "not-allowed": "No se ha permitido usar Claude. Recarga la página para permitirlo",
       auth: "La clave de API no es correcta o no tiene permisos",
       credits: "No hay suficientes créditos de OpenRouter. Añade créditos en OpenRouter",
       "rate-limit": "Se alcanzó el límite de uso. Inténtalo de nuevo más tarde",
@@ -216,6 +220,24 @@ export const es: WebMessages = {
     discardClose: "Hay cambios sin guardar. Si cierras sin guardar, se perderán.",
     discardOk: (action) => (action === "open" ? "Abrir sin guardar" : "Cerrar sin guardar"),
     cancel: "Cancelar",
+  },
+  artifact: {
+    hintAi: "Abre una imagen y la IA podrá sugerir recuadros y explicaciones.",
+    hint: "Las imágenes guardadas se pueden volver a editar cuando quieras.",
+    downloadUnavailable: "No se pueden descargar imágenes en esta vista.",
+    openFailed: "No se pudo abrir.",
+    unsaved: "Se perderán los cambios sin guardar.",
+    discard: "Abrir sin guardar",
+    cancel: "Cancelar",
+    close: "Cerrar",
+    driveSearch: "Nombre de la imagen",
+    driveFind: "Buscar",
+    driveSave: "Guardar en Drive",
+    driveSaved: (name) => `Se guardó ${name} en Drive.`,
+    driveNone: "No se encontraron imágenes.",
+    driveTooLarge: "La imagen es demasiado grande para enviarla a Drive. Redúcela o descárgala.",
+    driveFailed:
+      "No se pudo usar Google Drive. Comprueba que esté conectado en los ajustes de Claude.",
   },
   extension: {
     notFound: "No se encontró la captura. Vuelve a capturar.",

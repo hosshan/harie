@@ -16,7 +16,7 @@ import {
 import { type ImageFormat, readBaseImage, readImageDpi } from "@harie/format";
 import { type PiiMask, recordPiiApplied } from "@harie/model";
 import { estimateImageScale, rebaseDocument } from "@harie/render";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { AiPiiPanel, useAiSuggest } from "./ai/AiPanel";
 import { browserRenderer } from "./browser-renderer";
 import { canCopyImage, copyImage } from "./copy";
@@ -45,6 +45,13 @@ export function pickableElements(dom: DomSnapshot): PickableElement[] {
   });
 }
 
+/** Workspace の外の画面（アーティファクトの Google Drive）から、開いている画像を扱う */
+export type WorkspaceHandle = {
+  isDirty: () => boolean;
+  /** 今の状態を保存用の画像にして渡す。渡し終えたら保存済みにする。失敗したらそのまま投げる */
+  saveTo: (deliver: (saved: Saved) => Promise<void>) => Promise<void>;
+};
+
 export type WorkspaceProps = {
   opened: Opened;
   /**
@@ -64,6 +71,8 @@ export type WorkspaceProps = {
   actions?: readonly HeaderAction[];
   /** 保存していない変更の有無が変わった（デスクトップでウィンドウを閉じる前の確認に使う） */
   onDirtyChange?: (dirty: boolean) => void;
+  /** 外の画面から保存できるように、操作を受け取る ref */
+  handle?: Ref<WorkspaceHandle>;
 };
 
 /** 開いた 1 枚の画像の編集画面（保存・マスク・AI を含む）。Web と Chrome 拡張で共通 */
@@ -76,6 +85,7 @@ export function Workspace({
   onOpenImage,
   actions = [],
   onDirtyChange,
+  handle,
 }: WorkspaceProps) {
   const m = useWebMessages();
   const em = useMessages(EDITOR_MESSAGES);
@@ -146,12 +156,11 @@ export function Workspace({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [dirty]);
 
-  const save = async () => {
+  const saveTo = async (send: (saved: Saved) => Promise<void>) => {
     setSaving(true);
-    setStatus(m.save.saving);
     try {
       const saved = await buildSaveFile(opened, state.doc, format);
-      await deliver(saved, opened);
+      await send(saved);
       dispatch({ type: "saved", revision: saved.doc.revision, meta: saved.doc.meta });
       savedDoc.current = { ...state.doc, revision: saved.doc.revision };
       setStatus(m.save.saved(saved.fileName));
@@ -164,12 +173,22 @@ export function Workspace({
         wasHarie: true,
         doc: saved.doc,
       });
-    } catch (e) {
-      setStatus(
-        e instanceof DOMException && e.name === "AbortError" ? null : m.save.failed(String(e)),
-      );
     } finally {
       setSaving(false);
+    }
+  };
+  useImperativeHandle(handle, () => ({ isDirty: () => dirty, saveTo }));
+
+  const save = async () => {
+    setStatus(m.save.saving);
+    try {
+      await saveTo((saved) => deliver(saved, opened));
+    } catch (e) {
+      setStatus(
+        e instanceof DOMException && e.name === "AbortError"
+          ? null
+          : m.save.failed(e instanceof Error ? e.message : String(e)),
+      );
     }
   };
 
@@ -457,6 +476,7 @@ export function Workspace({
             )}
           </div>
         )}
+        {aiSuggest.bar}
         <Editor
           state={state}
           dispatch={dispatch}

@@ -7,6 +7,8 @@ import {
   matchesShortcut,
 } from "@harie/editor";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useAiCredential } from "./ai/api-key";
+import { inArtifact } from "./artifact/host";
 import { canReadClipboard, canReadClipboardSilently, readClipboardImage } from "./clipboard-image";
 import { Button } from "./components/ui/button";
 import { IMAGE_ACCEPT, IMAGE_ACCEPT_ATTR } from "./import-image";
@@ -66,7 +68,8 @@ export function useImageIntake(onFile: OnImageFile): {
 
   const pick = useCallback(async () => {
     const w = window as PickerWindow;
-    if (w.showOpenFilePicker === undefined) {
+    // アーティファクト（別オリジンの iframe）ではファイル選択画面を出せないので、<input type="file"> を使う
+    if (w.showOpenFilePicker === undefined || inArtifact()) {
       ref.current?.click();
       return;
     }
@@ -140,7 +143,8 @@ export function useClipboardImage(onFile: OnImageFile, enabled = true): Clipboar
   latest.current = onFile;
   const [found, setFound] = useState<File | null>(null);
   const [empty, setEmpty] = useState(false);
-  const supported = canReadClipboard();
+  // アーティファクトの中では、ページからクリップボードを読めない（貼り付けは使える）
+  const supported = canReadClipboard() && !inArtifact();
 
   useEffect(() => {
     if (!enabled || !supported) return;
@@ -230,12 +234,22 @@ export function StartHint({
   clipboard?: ClipboardIntake | null;
 }) {
   const m = useWebMessages();
+  const ai = useAiCredential() !== null;
   return (
     <div className="app-drop">
       <p>{m.open.dropHint(formatShortcut("paste", isMacPlatform()))}</p>
       {clipboard !== null && <ClipboardButton clipboard={clipboard} />}
-      <p className="harie-muted">{m.open.formats}</p>
-      {integrations && <p className="harie-muted">{m.open.integrations}</p>}
+      {inArtifact() ? (
+        <>
+          {ai && <p>{m.artifact.hintAi}</p>}
+          <p className="harie-muted">{m.artifact.hint}</p>
+        </>
+      ) : (
+        <>
+          <p className="harie-muted">{m.open.formats}</p>
+          {integrations && <p className="harie-muted">{m.open.integrations}</p>}
+        </>
+      )}
     </div>
   );
 }
